@@ -16,7 +16,7 @@ export const DEFAULT_CONFIG: SimConfig = {
   flipperUpSpeed: 28, // TUNE: a real flipper swings ~50° in ~30 ms
   flipperDownSpeed: 16, // TUNE
   plungerPullSpeed: 300, // TUNE
-  plungerFireSpeed: 2000, // TUNE
+  plungerFireSpeed: 2600, // TUNE: full pull reaches the top of a 1.5 m table
   spinner: {
     spinPerSpeed: 0.02, // TUNE: 2000 mm/s through the gate → 40 rad/s
     damping: 0.4, // TUNE

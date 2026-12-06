@@ -27,6 +27,8 @@ export function mountPhaser(parent: HTMLElement, opts: Omit<TableSceneOptions, "
     scene: [new TableScene({ ...opts, pixelRatio: ratio })],
   });
 
+  if (import.meta.env.DEV) (window as unknown as { __phaser?: Phaser.Game }).__phaser = game;
+
   const fit = () => {
     const size = cssSize();
     game.scale.resize(size.w * ratio(), size.h * ratio());

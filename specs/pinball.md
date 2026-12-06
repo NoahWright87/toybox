@@ -24,6 +24,46 @@ NS Doors 97 window (Start → Games → Pinball) and full-page at `/pinball`.
 - After the last ball: GAME OVER. Pulling the plunger starts a new game. Game → New Game
   restarts at any time.
 
+## The Nebula table
+
+A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
+
+- **Top:** four rollover lanes (S-T-A-R) feeding three pop bumpers.
+- **Left:** an orbit lane with a spinner; two standup targets on its inner wall.
+- **Right:** a bank of three drop targets; a small upper flipper (right button) halfway up.
+- **Bottom:** two slingshots, inlanes and outlanes with rollovers, a kickback in the left outlane.
+- **Shooter lane:** a one-way gate at the top lets the ball out but not back in.
+
+## Scoring and rules
+
+| Action | Points (× multiplier) |
+|---|---|
+| Pop bumper | 100 |
+| Slingshot kick | 30 |
+| Standup target | 250 |
+| Drop target / whole bank | 500 / 5,000 |
+| Rollover, unlit / already lit | 500 / 100 |
+| Lane group complete | 2,500 |
+| Spinner half-turn | 50 |
+| Kickback | 1,000 |
+| Skill shot | 10,000 (not multiplied) |
+
+- **Lane groups** (top S-T-A-R, bottom in/outlanes): rolling over a lane lights it. Lighting a
+  whole group raises the bonus multiplier (max 5×) and clears the lights. Pressing a flipper
+  button shifts the lit lanes left/right (lane change).
+- **Skill shot:** after each serve one top lane flashes. If the first top lane the ball reaches
+  is the flashing one (within 3 s of launch), it pays the skill shot. Lane change moves it.
+- **Drop targets:** clearing the bank arms the kickback and pops the targets back up 1.5 s later
+  (once no ball is in the way).
+- **Kickback:** armed at the start of a game. While lit, a ball entering the left outlane is
+  fired back up; then it goes dark until the drop bank is cleared again.
+- **Ball save:** for 8 s after the ball leaves the shooter lane, a drain gives the ball back
+  (once per ball). The HUD shows SAVE while it's lit.
+- **End-of-ball bonus:** 100 per switch hit during the ball, × the multiplier. The multiplier
+  resets each ball.
+- The HUD shows ball number, score, multiplier and ball save; big moments pop a message
+  (SKILL SHOT!, BALL SAVED!, KICKBACK LIT, …).
+
 ## Camera
 
 - The table fills the window width, but at least 620 mm of table height is always visible,

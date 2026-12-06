@@ -5,6 +5,7 @@ import type { TableDef } from "../../sim/table";
 import { followFrame, followTarget, viewTransform, type CameraConfig, type CameraFrame } from "../camera";
 import { drawPlunger } from "./drawPlunger";
 import { drawStaticTable } from "./drawTable";
+import { ElementsView } from "./elementsView";
 import { ballTexture, flipperTexture, TEXELS_PER_MM } from "./placeholderTextures";
 
 export interface TableSceneOptions {
@@ -25,6 +26,7 @@ export class TableScene extends Phaser.Scene {
   private readonly balls = new Map<number, Phaser.GameObjects.Image>();
   private flippers: Phaser.GameObjects.Image[] = [];
   private plunger!: Phaser.GameObjects.Graphics;
+  private elements!: ElementsView;
   private frame: CameraFrame | null = null;
 
   constructor(private readonly opts: TableSceneOptions) {
@@ -33,20 +35,26 @@ export class TableScene extends Phaser.Scene {
 
   create(): void {
     const { table } = this.opts;
+    // The camera zooms and scrolls smoothly; snapping to whole pixels would jitter.
+    this.cameras.main.setRoundPixels(false);
     drawStaticTable(this, table);
+    this.elements = new ElementsView(this, table);
     this.plunger = this.add.graphics();
     this.flippers = table.flippers.map((def) => {
       const { key, originX } = flipperTexture(this, def);
       return this.add
         .image(def.pivot.x, def.pivot.y, key)
         .setOrigin(originX, 0.5)
-        .setScale(1 / TEXELS_PER_MM);
+        .setScale(1 / TEXELS_PER_MM)
+        .setDepth(7);
     });
   }
 
-  update(_time: number, deltaMs: number): void {
-    this.opts.session.advance(deltaMs);
-    const state = this.opts.session.game.sim.state;
+  update(time: number, deltaMs: number): void {
+    const events = this.opts.session.advance(deltaMs);
+    const game = this.opts.session.game;
+    const state = game.sim.state;
+    this.elements.update(state, game.rulesState, events, time);
 
     state.flippers.forEach((f, i) => this.flippers[i]?.setRotation(f.angle));
     drawPlunger(this.plunger, state.plunger);

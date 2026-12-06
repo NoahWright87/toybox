@@ -15,6 +15,8 @@ export function drawStaticTable(scene: Phaser.Scene, table: TableDef): void {
       scene.add
         .image(shape.a.x, shape.a.y, postTexture(scene, shape.ra))
         .setScale(1 / TEXELS_PER_MM);
+    } else if (shape.kind === "capsule" && wall.oneWay) {
+      walls.lineStyle(shape.ra * 2, PALETTE.gate).lineBetween(shape.a.x, shape.a.y, shape.b.x, shape.b.y);
     } else if (shape.kind === "capsule") {
       drawCapsule(walls, shape);
     } else {

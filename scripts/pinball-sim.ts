@@ -1,13 +1,18 @@
 /**
  * Headless pinball simulation. Plays many balls on a table with the seeded bot and
  * prints stats. Usage:
- *   npm run pinball:sim -- [--balls 200] [--seed 1] [--max-seconds 60]
+ *   npm run pinball:sim -- [--table nebula] [--balls 200] [--seed 1] [--max-seconds 60]
  */
 import { DEFAULT_CONFIG } from "../src/pinball/content/tuning";
-import { PRACTICE_TABLE } from "../src/pinball/content/tables/practice";
+import { DEFAULT_TABLE, TABLES } from "../src/pinball/content/tables";
 import { AutoPlayer } from "../src/pinball/sim/autoplay";
 import { TICKS_PER_SECOND } from "../src/pinball/sim/core/time";
 import { PinballSim } from "../src/pinball/sim/sim";
+
+function textArg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
 
 function arg(name: string, fallback: number): number {
   const i = process.argv.indexOf(`--${name}`);
@@ -17,7 +22,9 @@ function arg(name: string, fallback: number): number {
 const balls = arg("balls", 200);
 const seed = arg("seed", 1);
 const maxTicks = arg("max-seconds", 60) * TICKS_PER_SECOND;
-const table = PRACTICE_TABLE;
+const tableName = textArg("table");
+const table = tableName ? TABLES[tableName] : DEFAULT_TABLE;
+if (!table) throw new Error(`unknown table "${tableName}"; try: ${Object.keys(TABLES).join(", ")}`);
 
 let drained = 0;
 let timedOut = 0;

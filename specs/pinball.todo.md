@@ -70,12 +70,15 @@ src/pinball/
 
 ## Phase 3 — Standard table pieces
 
-- Pop bumpers, slingshots, drop targets, standup targets, spinners.
-- Rollover lanes that light; lane change with the flippers.
-- Inlanes/outlanes, kickback and ball save (safety catches).
-- Ramps / orbits, skill shot off the plunger. Optional tilt/nudge.
-- Multiball (ball-ball collisions).
-- Scoring and a score display.
+- [x] Pop bumpers, slingshots, drop targets, standup targets, spinners.
+- [x] Rollover lanes that light; lane change with the flippers.
+- [x] Inlanes/outlanes, kickback and ball save (safety catches).
+- [x] Orbit lane, skill shot off the plunger, one-way shooter gate, upper flipper.
+- [x] Scoring, multiplier, end-of-ball bonus, HUD and award messages.
+- [x] Nebula: a tall table using all of the above.
+- [ ] Ramps (collision layers so a ramp passes over the playfield).
+- [ ] Multiball (ball-ball collisions, a lock or start condition).
+- [ ] Optional: tilt / nudge.
 
 ## Phase 4 — Polish and cleanup
 
