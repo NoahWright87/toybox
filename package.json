@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "pinball:sim": "vite-node scripts/pinball-sim.ts --"
   },
   "dependencies": {
     "@noahwright/design": "^1.1.0",

@@ -1,0 +1,20 @@
+import type { SimConfig } from "../sim/config";
+
+/**
+ * Default physics tuning. Units: mm, seconds, radians. A real pinball is 27 mm
+ * across and a standard playfield is ~508 × 1066 mm tilted about 6.5°.
+ */
+export const DEFAULT_CONFIG: SimConfig = {
+  ballRadius: 13.5,
+  gravity: 1100, // TUNE: 9810 × sin(6.5°) ≈ 1110
+  linearDamping: 0.05, // TUNE
+  speedCap: 6000, // TUNE
+  substepFraction: 0.25,
+  contactIterations: 4,
+  restingSpeed: 40, // TUNE
+  hitEventMinSpeed: 150, // TUNE
+  flipperUpSpeed: 28, // TUNE: a real flipper swings ~50° in ~30 ms
+  flipperDownSpeed: 16, // TUNE
+  plungerPullSpeed: 300, // TUNE
+  plungerFireSpeed: 2000, // TUNE
+};
