@@ -7,6 +7,7 @@ import type { SpinnerDef } from "./elements/spinner";
 import type { FlipperDef } from "./entities/flipper";
 import type { PlungerDef } from "./entities/plunger";
 import type { Material } from "./physics/types";
+import type { TableRulesDef } from "./rules/config";
 
 /** A fixed piece of table geometry. */
 export interface WallDef {
@@ -36,4 +37,5 @@ export interface TableDef {
   readonly rollovers?: readonly RolloverDef[];
   readonly spinners?: readonly SpinnerDef[];
   readonly kickbacks?: readonly KickbackDef[];
+  readonly rules?: TableRulesDef;
 }

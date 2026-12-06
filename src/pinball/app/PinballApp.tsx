@@ -10,9 +10,12 @@ import { DEFAULT_CONFIG } from "../content/tuning";
 import { PinballControls } from "../input/controls";
 import type { ViewTransform } from "../input/types";
 import type { GameStatus } from "../sim/rules/game";
+import { messageFor } from "./messages";
 import { PinballHud } from "./PinballHud";
 import { PinballSession } from "./session";
 import "./PinballApp.css";
+
+const MESSAGE_MS = 2000;
 
 interface PinballAppProps {
   onQuit?: () => void;
@@ -28,6 +31,7 @@ export default function PinballApp({ onQuit }: PinballAppProps) {
   const sessionRef = useRef<PinballSession | null>(null);
   const [status, setStatus] = useState<GameStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [message, setMessage] = useState<{ text: string; key: number } | null>(null);
   const [touchHints, setTouchHints] = useState(() => window.matchMedia?.("(pointer: coarse)").matches ?? false);
 
   useEffect(() => {
@@ -37,9 +41,17 @@ export default function PinballApp({ onQuit }: PinballAppProps) {
 
     let view: ViewTransform | null = null;
     const controls = new PinballControls(root, DEFAULT_TABLE.plunger, DEFAULT_CONTROLS, () => view);
-    const session = new PinballSession(DEFAULT_TABLE, DEFAULT_CONFIG, DEFAULT_RULES, controls);
+    const session = new PinballSession(DEFAULT_TABLE, DEFAULT_CONFIG, DEFAULT_RULES, controls, randomSeed);
     sessionRef.current = session;
     const unsubscribe = session.subscribe(setStatus);
+    let messageTimer: ReturnType<typeof setTimeout> | undefined;
+    const unlisten = session.onEvents((events) => {
+      const text = events.map(messageFor).filter((m): m is string => m !== null).pop();
+      if (!text) return;
+      setMessage({ text, key: Date.now() });
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => setMessage(null), MESSAGE_MS);
+    });
     exposeForDevTools(session);
 
     let unmount: (() => void) | null = null;
@@ -62,6 +74,8 @@ export default function PinballApp({ onQuit }: PinballAppProps) {
       cancelled = true;
       unmount?.();
       unsubscribe();
+      unlisten();
+      clearTimeout(messageTimer);
       controls.destroy();
       sessionRef.current = null;
     };
@@ -95,10 +109,13 @@ export default function PinballApp({ onQuit }: PinballAppProps) {
       onPointerDown={(e) => setTouchHints(e.pointerType === "touch")}
     >
       <div ref={stageRef} className="pinball-app__stage" />
-      <PinballHud status={status} loaded={loaded} touchHints={touchHints} />
+      <PinballHud status={status} loaded={loaded} touchHints={touchHints} message={message} />
     </div>
   );
 }
+
+/** Each game gets a fresh seed so the skill-shot lane varies (the sim itself stays deterministic). */
+const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 function exposeForDevTools(session: PinballSession): void {
   if (import.meta.env.DEV) (window as unknown as { __pinball?: PinballSession }).__pinball = session;

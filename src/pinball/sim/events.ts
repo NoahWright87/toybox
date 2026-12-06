@@ -23,8 +23,7 @@ export type SimEvent =
   | { readonly type: "targetDropped"; readonly tick: Tick; readonly bankId: string; readonly index: number }
   | { readonly type: "spinnerSpin"; readonly tick: Tick; readonly spinnerId: string }
   | { readonly type: "kickback"; readonly tick: Tick; readonly kickbackId: string; readonly ballId: number }
-  | { readonly type: "drain"; readonly tick: Tick; readonly ballId: number }
-  | { readonly type: "gameOver"; readonly tick: Tick };
+  | { readonly type: "drain"; readonly tick: Tick; readonly ballId: number };
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
