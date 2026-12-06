@@ -1,6 +1,7 @@
 import type { Tick } from "../core/time";
 import { Rng } from "../core/rng";
 import { allDown, resetDropBank } from "../elements/dropTargets";
+import { rampExitId } from "../elements/ramp";
 import { slingKickId } from "../elements/simpleElements";
 import type { SimEvent } from "../events";
 import type { SimInput } from "../input";
@@ -20,6 +21,9 @@ export interface RulesState {
   /** Index (in the skill-shot group) of the lane flashing for the skill shot, if any. */
   readonly skillShotLane: number | null;
   readonly ballSaveActive: boolean;
+  /** Ramps made toward the next multiball (0 while multiball is running). */
+  readonly rampCount: number;
+  readonly multiballActive: boolean;
 }
 
 /**
@@ -40,6 +44,10 @@ export class TableRules {
   private readonly slings: Set<string>;
   private readonly standups: Set<string>;
   private readonly pendingBankResets = new Map<string, Tick>();
+  /** Ramp exit sensor id → ramp id. */
+  private readonly rampExits = new Map<string, string>();
+  private rampCount = 0;
+  private multiballActive = false;
   private readonly ballSave: BallSave;
   private readonly rng: Rng;
   private prevInput: SimInput = { leftFlipper: false, rightFlipper: false, plungerPull: 0 };
@@ -54,6 +62,7 @@ export class TableRules {
     this.bumpers = new Set((table.bumpers ?? []).map((b) => b.id));
     this.slings = new Set((table.slingshots ?? []).map(slingKickId));
     this.standups = new Set((table.standups ?? []).map((s) => s.id));
+    for (const ramp of table.ramps ?? []) this.rampExits.set(rampExitId(ramp), ramp.id);
     for (const group of table.rules?.laneGroups ?? []) {
       this.lights.set(group.id, group.rollovers.map(() => false));
       group.rollovers.forEach((id, index) => {
@@ -71,6 +80,8 @@ export class TableRules {
       laneLights: this.lights,
       skillShotLane: this.skillShotLane,
       ballSaveActive: this.ballSave.isActive(tick),
+      rampCount: this.rampCount,
+      multiballActive: this.multiballActive,
     };
   }
 
@@ -98,11 +109,16 @@ export class TableRules {
     return { type: "endOfBallBonus", tick, points };
   }
 
-  apply(events: readonly SimEvent[], input: SimInput, sim: SimState): RuleEvent[] {
+  /**
+   * Score this tick's events and run the rules. `ballsInPlay` counts balls on the
+   * table plus any waiting to be launched; multiball ends when it drops to one.
+   */
+  apply(events: readonly SimEvent[], input: SimInput, sim: SimState, ballsInPlay: number): RuleEvent[] {
     const out: RuleEvent[] = [];
     this.laneChange(input);
     for (const e of events) this.applyOne(e, sim, out);
     this.resetDueBanks(sim);
+    if (this.multiballActive && ballsInPlay <= 1) this.multiballActive = false;
     return out;
   }
 
@@ -168,6 +184,11 @@ export class TableRules {
       if (this.skillShotExpires === null) this.skillShotExpires = tick + this.config.skillShotTicks;
       return;
     }
+    const rampId = this.rampExits.get(sensorId);
+    if (rampId) {
+      this.onRampMade(rampId, tick, out);
+      return;
+    }
     const memberships = this.groupsByRollover.get(sensorId);
     if (!memberships) return;
     this.checkSkillShot(memberships, tick, out);
@@ -204,6 +225,29 @@ export class TableRules {
     this.multiplier = Math.min(this.config.maxMultiplier, this.multiplier + 1);
     lights.fill(false);
     out.push({ type: "lanesComplete", tick, multiplier: this.multiplier });
+  }
+
+  private onRampMade(rampId: string, tick: Tick, out: RuleEvent[]): void {
+    const { score } = this.config;
+    if (this.multiballActive) {
+      this.score += score.jackpot;
+      out.push({ type: "jackpot", tick, points: score.jackpot });
+      return;
+    }
+    this.award(score.rampComplete);
+    const mb = this.table.rules?.multiball;
+    if (!mb || mb.rampId !== rampId) {
+      out.push({ type: "rampComplete", tick, count: 0, needed: null });
+      return;
+    }
+    this.rampCount++;
+    if (this.rampCount < mb.rampsToStart) {
+      out.push({ type: "rampComplete", tick, count: this.rampCount, needed: mb.rampsToStart });
+      return;
+    }
+    this.rampCount = 0;
+    this.multiballActive = true;
+    out.push({ type: "multiballStart", tick, extraBalls: mb.extraBalls });
   }
 
   /** Flipper presses shift the lit lanes in groups that allow lane change. */

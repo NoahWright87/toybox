@@ -33,6 +33,10 @@ A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
 - **Right:** a bank of three drop targets; a small upper flipper (right button) halfway up.
 - **Bottom:** two slingshots, inlanes and outlanes with rollovers, a kickback in the left outlane.
 - **Shooter lane:** a one-way gate at the top lets the ball out but not back in.
+- **Ramp:** from a mouth in the middle of the field it climbs over the posts, sweeps across
+  under the bumpers and drops the ball onto the upper flipper's guide. Balls on the ramp pass
+  over everything below, and playfield balls roll underneath it. A weak shot rolls back out.
+  The mouth sits where well-timed shots from either flipper cross (about a 50–65 ms window).
 
 ## Scoring and rules
 
@@ -47,6 +51,8 @@ A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
 | Spinner half-turn | 50 |
 | Kickback | 1,000 |
 | Skill shot | 10,000 (not multiplied) |
+| Ramp | 2,000 |
+| Jackpot (ramp during multiball) | 25,000 (not multiplied) |
 
 - **Lane groups** (top S-T-A-R, bottom in/outlanes): rolling over a lane lights it. Lighting a
   whole group raises the bonus multiplier (max 5×) and clears the lights. Pressing a flipper
@@ -59,6 +65,10 @@ A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
   fired back up; then it goes dark until the drop bank is cleared again.
 - **Ball save:** for 8 s after the ball leaves the shooter lane, a drain gives the ball back
   (once per ball). The HUD shows SAVE while it's lit.
+- **Multiball:** three lamps at the ramp mouth count ramps. The third ramp starts multiball:
+  two more balls are fired up the shooter lane, one at a time (a ball waiting on the plunger
+  is fired first). Each ramp during multiball pays the jackpot. Multiball ends when one ball
+  is left; losing multiball balls doesn't cost a ball. Balls bounce off each other.
 - **End-of-ball bonus:** 100 per switch hit during the ball, × the multiplier. The multiplier
   resets each ball.
 - The HUD shows ball number, score, multiplier and ball save; big moments pop a message

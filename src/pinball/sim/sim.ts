@@ -1,16 +1,19 @@
 import { TICK_SECONDS, type Tick } from "./core/time";
-import { ZERO, type Vec2 } from "./core/vec";
+import { vec, ZERO, type Vec2 } from "./core/vec";
 import type { SimConfig } from "./config";
 import { buildElements, type TableElements } from "./elements/buildElements";
 import type { DropBankState } from "./elements/dropTargets";
 import type { Element } from "./elements/element";
 import type { KickbackState } from "./elements/kickback";
+import type { RampState } from "./elements/ramp";
 import type { SpinnerState } from "./elements/spinner";
 import { createFlipper, flipperMaxSurfaceSpeed, stepFlipper, type FlipperState } from "./entities/flipper";
 import { createPlunger, plungerBallRest, stepPlunger, type PlungerState } from "./entities/plunger";
 import type { Emit, SimEvent } from "./events";
 import type { SimInput } from "./input";
 import { createCollider } from "./physics/collider";
+import { PLAYFIELD } from "./physics/layers";
+import { collideBalls } from "./physics/ballContacts";
 import { collideBall } from "./physics/collide";
 import { integrateBall } from "./physics/integrate";
 import { updateSensor, type Sensor, type SensorListener } from "./physics/sensor";
@@ -27,6 +30,7 @@ export interface SimState {
   readonly dropBanks: readonly DropBankState[];
   readonly spinners: readonly SpinnerState[];
   readonly kickbacks: readonly KickbackState[];
+  readonly ramps: readonly RampState[];
 }
 
 /**
@@ -46,13 +50,15 @@ export class PinballSim {
   private readonly sensors: Sensor[];
   /** Which element owns each collider / sensor id, for hook dispatch. */
   private readonly owners = new Map<string, Element>();
+  /** Gravity multiplier per collision layer: the playfield, then each ramp. */
+  private readonly layerGravity: number[];
   readonly substeps: number;
 
   constructor(
     readonly table: TableDef,
     readonly config: SimConfig,
   ) {
-    this.walls = table.walls.map((w) => createCollider(w.id, w.shape, w.material, undefined, w.oneWay));
+    this.walls = table.walls.map((w) => createCollider(w.id, w.shape, w.material, { oneWay: w.oneWay }));
     this.flippers = table.flippers.map(createFlipper);
     this.plunger = createPlunger(table.plunger);
     this.elements = buildElements(table, config.spinner);
@@ -63,6 +69,7 @@ export class PinballSim {
     this.movingColliders = [...this.flippers.map((f) => f.collider), this.plunger.face];
     this.staticColliders = [...this.walls, this.plunger.ledge, ...this.elements.all.flatMap((e) => e.colliders)];
     this.sensors = this.elements.all.flatMap((e) => e.sensors);
+    this.layerGravity = [1, ...this.elements.ramps.map((r) => r.def.gravityScale)];
     this.substeps = substepCount(table, config);
   }
 
@@ -76,6 +83,7 @@ export class PinballSim {
       dropBanks: this.elements.dropBanks,
       spinners: this.elements.spinners,
       kickbacks: this.elements.kickbacks,
+      ramps: this.elements.ramps,
     };
   }
 
@@ -84,9 +92,16 @@ export class PinballSim {
     return this.addBall(plungerBallRest(this.table.plunger, this.config.ballRadius));
   }
 
+  /** Fire a new ball straight up the shooter lane, as if fully plunged (multiball). */
+  launchBall(speed: number): Ball {
+    const ball = this.serveBall();
+    ball.vel = vec(0, -speed);
+    return ball;
+  }
+
   /** Drop a ball anywhere (tests, debug tools). */
   addBall(pos: Vec2, vel: Vec2 = ZERO): Ball {
-    const ball: Ball = { id: this.nextBallId++, pos, vel, radius: this.config.ballRadius };
+    const ball: Ball = { id: this.nextBallId++, pos, vel, radius: this.config.ballRadius, layer: PLAYFIELD };
     this.balls.push(ball);
     return ball;
   }
@@ -101,8 +116,11 @@ export class PinballSim {
 
     for (let s = 0; s < this.substeps; s++) {
       this.stepMovingParts(input, dt);
+      for (const ball of this.balls) this.moveBall(ball, dt);
+      collideBalls(this.balls, this.config.ballRestitution);
+      // Walls last, so nothing (another ball, a flipper) can leave a ball inside one.
       for (const ball of this.balls) {
-        this.stepBall(ball, dt, hits, emit);
+        this.collideWithTable(ball, hits, emit);
         for (const sensor of this.sensors) updateSensor(sensor, ball, sensorListener);
       }
     }
@@ -120,9 +138,13 @@ export class PinballSim {
     stepPlunger(this.plunger, input.plungerPull, dt, plungerPullSpeed, plungerFireSpeed);
   }
 
-  private stepBall(ball: Ball, dt: number, hits: HitCollector, emit: Emit): void {
+  private moveBall(ball: Ball, dt: number): void {
     const c = this.config;
-    integrateBall(ball, dt, c.gravity, c.linearDamping, c.speedCap);
+    integrateBall(ball, dt, c.gravity * (this.layerGravity[ball.layer] ?? 1), c.linearDamping, c.speedCap);
+  }
+
+  private collideWithTable(ball: Ball, hits: HitCollector, emit: Emit): void {
+    const c = this.config;
     collideBall(ball, this.movingColliders, this.staticColliders, c.contactIterations, c.restingSpeed, (id, speed) => {
       this.owners.get(id)?.onHit?.(id, ball, speed, emit);
       if (speed >= c.hitEventMinSpeed) hits.add(ball.id, id, speed);

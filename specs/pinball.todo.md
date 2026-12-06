@@ -76,14 +76,16 @@ src/pinball/
 - [x] Orbit lane, skill shot off the plunger, one-way shooter gate, upper flipper.
 - [x] Scoring, multiplier, end-of-ball bonus, HUD and award messages.
 - [x] Nebula: a tall table using all of the above.
-- [ ] Ramps (collision layers so a ramp passes over the playfield).
-- [ ] Multiball (ball-ball collisions, a lock or start condition).
+- [x] Ramps (collision layers so a ramp passes over the playfield).
+- [x] Multiball (ball-ball collisions; 3 ramps start it; jackpots).
 - [ ] Optional: tilt / nudge.
 
-## Phase 4 — Polish and cleanup
+## Phase 4 — Polish
 
-- Sound hooks with placeholder audio.
-- Graduate remaining items into `specs/pinball.md`.
+- Sound hooks with placeholder audio (session.onEvents already reports everything).
+- Hand-tune feel by playing: flipper power, bumper kick, plunger range, ramp steepness.
+- High score table (persisted outside the sim).
+- Real art via the asset manifest (`content/assets.ts`).
 
 ## Later
 

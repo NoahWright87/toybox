@@ -6,6 +6,7 @@ import type { RulesState } from "../../sim/rules/tableRules";
 import type { SimState } from "../../sim/sim";
 import type { TableDef } from "../../sim/table";
 import type { Vec2 } from "../../sim/core/vec";
+import { DEPTH } from "./drawRamps";
 import { PALETTE } from "./palette";
 import { TEXELS_PER_MM } from "./placeholderTextures";
 
@@ -28,7 +29,7 @@ export class ElementsView {
     scene: Phaser.Scene,
     private readonly table: TableDef,
   ) {
-    this.g = scene.add.graphics().setDepth(5);
+    this.g = scene.add.graphics().setDepth(DEPTH.elements);
     for (const group of table.rules?.laneGroups ?? []) {
       group.rollovers.forEach((id, index) => this.lampOwner.set(id, { group: group.id, index }));
     }
@@ -42,6 +43,7 @@ export class ElementsView {
     const g = this.g;
     g.clear();
 
+    this.drawRampLamps(sim, rules, blinkOn);
     for (const k of sim.kickbacks) {
       this.lamp(lampPos(shapeCenter(k.def.trigger), -40), k.armed ? PALETTE.lampGreen : PALETTE.lampOff, flashing(k.def.id));
     }
@@ -87,6 +89,18 @@ export class ElementsView {
       g.fillStyle(PALETTE.rubber).fillCircle(x, y, b.radius + (hot ? 2 : 0));
       g.fillStyle(hot ? PALETTE.lampLit : PALETTE.bumperCap).fillCircle(x, y, b.radius * 0.78);
       g.fillStyle(hot ? PALETTE.steelLight : PALETTE.bumperTop).fillCircle(x, y, b.radius * 0.45);
+    }
+  }
+
+  /** Lamps beside the ramp mouth count ramps toward multiball; all blink during it. */
+  private drawRampLamps(sim: SimState, rules: RulesState, blinkOn: boolean): void {
+    const mb = this.table.rules?.multiball;
+    const ramp = sim.ramps.find((r) => r.def.id === mb?.rampId);
+    if (!mb || !ramp) return;
+    const mouth = ramp.def.path[0];
+    for (let i = 0; i < mb.rampsToStart; i++) {
+      const lit = rules.multiballActive ? blinkOn : i < rules.rampCount;
+      this.lamp({ x: mouth.x + (i - (mb.rampsToStart - 1) / 2) * 18, y: mouth.y + 40 }, lit ? PALETTE.lampLit : PALETTE.lampOff, false);
     }
   }
 

@@ -1,5 +1,6 @@
 import type { SimConfig } from "../config";
 import type { Tick } from "../core/time";
+import { vec } from "../core/vec";
 import { isBallOnPlunger } from "../entities/plunger";
 import type { SimEvent } from "../events";
 import type { SimInput } from "../input";
@@ -10,6 +11,11 @@ import type { RuleEvent } from "./events";
 import { TableRules, type RulesState } from "./tableRules";
 
 export type GamePhase = "playing" | "gameOver";
+
+/** Gap between auto-launched multiball balls. */
+const LAUNCH_SPACING_TICKS = 45;
+/** A ball this far up the shooter lane from the plunger still blocks the next launch. */
+const LANE_CLEARANCE = 200;
 
 export type GameEvent = SimEvent | RuleEvent | { readonly type: "gameOver"; readonly tick: Tick };
 
@@ -23,6 +29,7 @@ export interface GameStatus {
   readonly score: number;
   readonly multiplier: number;
   readonly ballSaveActive: boolean;
+  readonly multiballActive: boolean;
 }
 
 /**
@@ -36,10 +43,13 @@ export class PinballGame {
   private phase: GamePhase = "playing";
   private ballNumber = 1;
   private serveAt: Tick | null = null;
+  /** Multiball balls still to be fired up the shooter lane, and when the next may go. */
+  private launchesQueued = 0;
+  private nextLaunchAt: Tick = 0;
 
   constructor(
     table: TableDef,
-    config: SimConfig,
+    private readonly config: SimConfig,
     private readonly rulesConfig: RulesConfig,
     seed = 1,
   ) {
@@ -64,15 +74,21 @@ export class PinballGame {
       score: rules.score,
       multiplier: rules.multiplier,
       ballSaveActive: rules.ballSaveActive,
+      multiballActive: rules.multiballActive,
     };
   }
 
   step(input: SimInput): GameEvent[] {
     const simEvents = this.sim.step(input);
     const tick = this.sim.state.tick;
-    const events: GameEvent[] = [...simEvents, ...this.rules.apply(simEvents, input, this.sim.state)];
+    const ballsInPlay = this.sim.state.balls.length + this.launchesQueued;
+    const ruleEvents = this.rules.apply(simEvents, input, this.sim.state, ballsInPlay);
+    const events: GameEvent[] = [...simEvents, ...ruleEvents];
 
-    const lastBallGone = simEvents.some((e) => e.type === "drain") && this.sim.state.balls.length === 0;
+    for (const e of ruleEvents) if (e.type === "multiballStart") this.queueLaunches(e.extraBalls, tick);
+    this.launchIfDue(tick, events);
+
+    const lastBallGone = simEvents.some((e) => e.type === "drain") && ballsInPlay === 0;
     if (this.phase === "playing" && lastBallGone) events.push(...this.onAllBallsDrained(tick));
 
     if (this.serveAt !== null && tick >= this.serveAt) {
@@ -81,6 +97,32 @@ export class PinballGame {
       events.push({ type: "ballServed", tick, ballId: ball.id });
     }
     return events;
+  }
+
+  private queueLaunches(count: number, tick: Tick): void {
+    this.launchesQueued += count;
+    this.nextLaunchAt = Math.max(this.nextLaunchAt, tick);
+  }
+
+  /** Auto-plunge queued multiball balls, one at a time, once the shooter lane is clear. */
+  private launchIfDue(tick: Tick, events: GameEvent[]): void {
+    if (this.launchesQueued === 0 || tick < this.nextLaunchAt) return;
+    const { plunger, balls } = this.sim.state;
+    this.nextLaunchAt = tick + LAUNCH_SPACING_TICKS;
+
+    // A ball waiting on the plunger would block the lane forever: fire it first.
+    const waiting = balls.find((b) => isBallOnPlunger(plunger.def, b));
+    if (waiting) {
+      waiting.vel = vec(0, -this.config.plungerFireSpeed);
+      return;
+    }
+    const inLane = (b: (typeof balls)[number]) =>
+      Math.abs(b.pos.x - plunger.def.x) < plunger.def.width && b.pos.y > plunger.def.ledgeY - LANE_CLEARANCE;
+    if (balls.some(inLane)) return;
+
+    this.launchesQueued--;
+    const ball = this.sim.launchBall(this.config.plungerFireSpeed);
+    events.push({ type: "ballServed", tick, ballId: ball.id });
   }
 
   private onAllBallsDrained(tick: Tick): GameEvent[] {

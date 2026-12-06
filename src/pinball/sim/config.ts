@@ -25,4 +25,6 @@ export interface SimConfig {
   readonly plungerPullSpeed: number; // mm/s while pulling back
   readonly plungerFireSpeed: number; // mm/s of the face at full pull
   readonly spinner: SpinnerPhysics;
+  /** Bounciness of ball-to-ball hits (multiball). */
+  readonly ballRestitution: number;
 }

@@ -26,4 +26,6 @@ export const PALETTE = {
   lampLit: 0xffcc00,
   lampSkill: 0xffffff,
   lampGreen: 0x44dd55,
+  rampBed: 0x6080c0,
+  rampRail: 0xd8e0ea,
 } as const;

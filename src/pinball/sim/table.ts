@@ -2,6 +2,7 @@ import type { Vec2 } from "./core/vec";
 import type { Shape } from "./geometry/shapes";
 import type { DropBankDef } from "./elements/dropTargets";
 import type { KickbackDef } from "./elements/kickback";
+import type { RampDef } from "./elements/ramp";
 import type { PopBumperDef, RolloverDef, SlingshotDef, StandupDef } from "./elements/simpleElements";
 import type { SpinnerDef } from "./elements/spinner";
 import type { FlipperDef } from "./entities/flipper";
@@ -37,5 +38,6 @@ export interface TableDef {
   readonly rollovers?: readonly RolloverDef[];
   readonly spinners?: readonly SpinnerDef[];
   readonly kickbacks?: readonly KickbackDef[];
+  readonly ramps?: readonly RampDef[];
   readonly rules?: TableRulesDef;
 }

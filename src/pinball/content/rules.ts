@@ -20,6 +20,8 @@ export const DEFAULT_RULES: RulesConfig = {
     spinnerSpin: 50, // TUNE
     kickback: 1000, // TUNE
     skillShot: 10000, // TUNE
+    rampComplete: 2000, // TUNE
+    jackpot: 25000, // TUNE
     bonusPerSwitch: 100, // TUNE
   },
 };

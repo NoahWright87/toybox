@@ -5,7 +5,10 @@ import type { TableDef } from "../../sim/table";
 import { followFrame, followTarget, viewTransform, type CameraConfig, type CameraFrame } from "../camera";
 import { drawPlunger } from "./drawPlunger";
 import { drawStaticTable } from "./drawTable";
+import { DEPTH, drawRamps, RAMP_BALL_SCALE } from "./drawRamps";
 import { ElementsView } from "./elementsView";
+import { PLAYFIELD } from "../../sim/physics/layers";
+import type { Ball } from "../../sim/physics/types";
 import { ballTexture, flipperTexture, TEXELS_PER_MM } from "./placeholderTextures";
 
 export interface TableSceneOptions {
@@ -39,6 +42,7 @@ export class TableScene extends Phaser.Scene {
     this.cameras.main.setRoundPixels(false);
     drawStaticTable(this, table);
     this.elements = new ElementsView(this, table);
+    drawRamps(this, this.opts.session.game.sim.state.ramps);
     this.plunger = this.add.graphics();
     this.flippers = table.flippers.map((def) => {
       const { key, originX } = flipperTexture(this, def);
@@ -46,7 +50,7 @@ export class TableScene extends Phaser.Scene {
         .image(def.pivot.x, def.pivot.y, key)
         .setOrigin(originX, 0.5)
         .setScale(1 / TEXELS_PER_MM)
-        .setDepth(7);
+        .setDepth(DEPTH.flippers);
     });
   }
 
@@ -62,16 +66,20 @@ export class TableScene extends Phaser.Scene {
     this.updateCamera(state.balls, deltaMs / 1000);
   }
 
-  private syncBalls(balls: readonly { id: number; pos: { x: number; y: number }; radius: number }[]): void {
+  private syncBalls(balls: readonly Ball[]): void {
     const live = new Set<number>();
     for (const ball of balls) {
       live.add(ball.id);
       let sprite = this.balls.get(ball.id);
       if (!sprite) {
-        sprite = this.add.image(0, 0, ballTexture(this, ball.radius)).setScale(1 / TEXELS_PER_MM).setDepth(10);
+        sprite = this.add.image(0, 0, ballTexture(this, ball.radius));
         this.balls.set(ball.id, sprite);
       }
-      sprite.setPosition(ball.pos.x, ball.pos.y);
+      const onRamp = ball.layer !== PLAYFIELD;
+      sprite
+        .setPosition(ball.pos.x, ball.pos.y)
+        .setDepth(onRamp ? DEPTH.rampBall : DEPTH.playfieldBall)
+        .setScale((onRamp ? RAMP_BALL_SCALE : 1) / TEXELS_PER_MM);
     }
     for (const [id, sprite] of this.balls) {
       if (!live.has(id)) {

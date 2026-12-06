@@ -19,6 +19,7 @@ export function PinballHud({ status, loaded, touchHints, message }: PinballHudPr
         <span className="pinball-app__score">{status ? STRINGS.score(status.score) : ""}</span>
         <span className="pinball-app__flags">
           {status && status.multiplier > 1 && <span className="pinball-app__flag">{STRINGS.multiplier(status.multiplier)}</span>}
+          {status?.multiballActive && <span className="pinball-app__flag pinball-app__flag--multi">{STRINGS.multiballLit}</span>}
           {status?.ballSaveActive && <span className="pinball-app__flag pinball-app__flag--save">{STRINGS.ballSaveLit}</span>}
         </span>
       </div>

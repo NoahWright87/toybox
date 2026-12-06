@@ -14,6 +14,8 @@ import { MATERIALS } from "../materials";
  *   left     orbit lane with a spinner, standups on its inner wall
  *   right    3-target drop bank, upper mini flipper, shooter lane + one-way gate
  *   bottom   slingshots, inlanes/outlanes with rollovers, left outlane kickback
+ *   ramp     from a centre mouth, up over the posts, across under the bumpers,
+ *            down to the upper flipper's guide. Make it 3× for multiball.
  *
  * Geometry rule: inlane guides end just above the flipper pivots so the ball flows
  * onto the flipper with no notch to get stuck in.
@@ -170,6 +172,18 @@ export const NEBULA_TABLE: TableDef = {
     { id: "shooterExit", shape: capsule(vec(LANE_X + 4, 400), vec(W - 4, 400), 3) },
   ],
   spinners: [{ id: "spinner:orbit", a: vec(4, 620), b: vec(55, 620) }],
+  ramps: [
+    {
+      id: "ramp",
+      // The mouth sits where well-timed shots from either flipper cross (found by
+      // sweeping flip timing in a headless sim), so the ramp is a skill shot, not luck.
+      path: pts([238, 905], [230, 760], [195, 600], [200, 470], [260, 400], [350, 400], [420, 450], [450, 540], [445, 640]),
+      halfWidth: 24,
+      wallRadius: 3,
+      material: MATERIALS.wall,
+      gravityScale: 1.4, // TUNE: steeper = needs a harder shot
+    },
+  ],
   kickbacks: [
     { id: "kickback:left", trigger: capsule(vec(6, 1330), vec(34, 1330), 3), launch: vec(0, -2600), startArmed: true },
   ],
@@ -181,5 +195,6 @@ export const NEBULA_TABLE: TableDef = {
     kickbackArmedBy: [{ bankId: "drop", kickbackId: "kickback:left" }],
     shooterExitSensor: "shooterExit",
     skillShotGroup: "top",
+    multiball: { rampId: "ramp", rampsToStart: 3, extraBalls: 2 },
   },
 };

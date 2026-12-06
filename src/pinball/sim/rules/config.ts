@@ -11,6 +11,9 @@ export interface ScoreConfig {
   readonly spinnerSpin: number;
   readonly kickback: number;
   readonly skillShot: number;
+  readonly rampComplete: number;
+  /** Paid instead of rampComplete for each ramp made during multiball. */
+  readonly jackpot: number;
   /** End-of-ball bonus added per switch hit during the ball (before multiplier). */
   readonly bonusPerSwitch: number;
 }
@@ -40,6 +43,12 @@ export interface TableRulesDef {
   readonly shooterExitSensor?: string;
   /** Lane group used for the skill shot: one of its lanes flashes after each serve. */
   readonly skillShotGroup?: string;
+  /** Making this ramp `rampsToStart` times launches `extraBalls` more balls. */
+  readonly multiball?: {
+    readonly rampId: string;
+    readonly rampsToStart: number;
+    readonly extraBalls: number;
+  };
 }
 
 export interface LaneGroupDef {

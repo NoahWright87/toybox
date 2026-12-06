@@ -36,9 +36,7 @@ export function flipperShape(def: FlipperDef, angle: number): CapsuleShape {
 
 export function createFlipper(def: FlipperDef): FlipperState {
   const collider = createCollider(def.id, flipperShape(def, def.restAngle), def.material, {
-    kind: "rotating",
-    pivot: def.pivot,
-    omega: 0,
+    motion: { kind: "rotating", pivot: def.pivot, omega: 0 },
   });
   return { def, angle: def.restAngle, omega: 0, collider };
 }

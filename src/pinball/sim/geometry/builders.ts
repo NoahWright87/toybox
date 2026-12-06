@@ -1,4 +1,4 @@
-import { distance, vec, type Vec2 } from "../core/vec";
+import { add, distance, normalize, perp, scale, sub, vec, type Vec2 } from "../core/vec";
 import type { ArcShape, CapsuleShape } from "./shapes";
 
 /** Helpers for authoring table geometry. Pure functions, used by content and tests. */
@@ -40,6 +40,19 @@ export function polyline(points: readonly Vec2[], radius: number, closed = false
   for (let i = 0; i + 1 < points.length; i++) out.push(capsule(points[i], points[i + 1], radius));
   if (closed && points.length > 2) out.push(capsule(points[points.length - 1], points[0], radius));
   return out;
+}
+
+/**
+ * The same path shifted sideways by `offset` (positive = to the right of travel in
+ * screen space). Corners use the average of the neighbouring segment normals.
+ */
+export function offsetPolyline(points: readonly Vec2[], offset: number): Vec2[] {
+  const normalAt = (i: number) => {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[Math.min(points.length - 1, i + 1)];
+    return normalize(perp(sub(b, a)));
+  };
+  return points.map((p, i) => add(p, scale(normalAt(i), offset)));
 }
 
 function catmullRom(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2, t: number): Vec2 {

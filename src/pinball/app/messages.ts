@@ -14,6 +14,12 @@ export function messageFor(event: GameEvent): string | null {
       return STRINGS.kickbackLit;
     case "ballSaved":
       return STRINGS.ballSaved;
+    case "rampComplete":
+      return event.needed === null ? STRINGS.ramp : STRINGS.rampProgress(event.count, event.needed);
+    case "multiballStart":
+      return STRINGS.multiball;
+    case "jackpot":
+      return STRINGS.jackpot(event.points);
     case "endOfBallBonus":
       return event.points > 0 ? STRINGS.endOfBallBonus(event.points) : null;
     default:

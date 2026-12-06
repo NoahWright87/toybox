@@ -61,6 +61,7 @@ function setup(seed = 1) {
       events.map((e) => ({ ...e, tick }) as SimEvent),
       input,
       { ...sim.state, tick },
+      1,
     );
   };
   const sensor = (sensorId: string) => ({ type: "sensorEnter", ballId: 1, sensorId, vel: vec(0, 0) }) as const;

@@ -1,7 +1,7 @@
 import { vec, type Vec2 } from "../core/vec";
 import { capsule } from "../geometry/builders";
 import type { CapsuleShape } from "../geometry/shapes";
-import { createCollider, STATIC, updateCollider } from "../physics/collider";
+import { createCollider, updateCollider } from "../physics/collider";
 import type { Collider, Material } from "../physics/types";
 
 /**
@@ -55,8 +55,8 @@ export function createPlunger(def: PlungerDef): PlungerState {
     phase: "idle",
     offset: 0,
     fireSpeed: 0,
-    face: createCollider(`${def.id}:face`, faceShape(def, 0), def.material, STATIC),
-    ledge: createCollider(`${def.id}:ledge`, ledgeShape, def.material, STATIC),
+    face: createCollider(`${def.id}:face`, faceShape(def, 0), def.material),
+    ledge: createCollider(`${def.id}:ledge`, ledgeShape, def.material),
   };
 }
 

@@ -34,6 +34,8 @@ export interface Collider {
    * coming back the other way.
    */
   readonly oneWay?: Vec2;
+  /** Bitmask of ball layers this collider touches (see physics/layers). */
+  readonly layers: number;
 }
 
 export interface Ball {
@@ -41,4 +43,6 @@ export interface Ball {
   pos: Vec2;
   vel: Vec2;
   readonly radius: number;
+  /** 0 = on the playfield; 1+ = riding a ramp. */
+  layer: number;
 }

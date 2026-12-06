@@ -82,6 +82,7 @@ export class PinballSession {
       status.score,
       status.multiplier,
       status.ballSaveActive,
+      status.multiballActive,
     ].join("|");
     if (key === this.lastStatusKey) return;
     this.lastStatusKey = key;
