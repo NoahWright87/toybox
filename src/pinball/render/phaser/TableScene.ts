@@ -1,0 +1,94 @@
+import * as Phaser from "phaser";
+import type { PinballSession } from "../../app/session";
+import type { ViewTransform } from "../../input/types";
+import type { TableDef } from "../../sim/table";
+import { followFrame, followTarget, viewTransform, type CameraConfig, type CameraFrame } from "../camera";
+import { drawPlunger } from "./drawPlunger";
+import { drawStaticTable } from "./drawTable";
+import { ballTexture, flipperTexture, TEXELS_PER_MM } from "./placeholderTextures";
+
+export interface TableSceneOptions {
+  readonly session: PinballSession;
+  readonly table: TableDef;
+  readonly camera: CameraConfig;
+  /** Device pixels per CSS pixel; the canvas is sized in device pixels. */
+  readonly pixelRatio: () => number;
+  /** Receives the CSS-pixel view transform each frame (touch input needs it). */
+  readonly onView: (view: ViewTransform) => void;
+}
+
+/**
+ * Draws the session's current game. Purely a view: it advances the session with
+ * frame times and mirrors sim state into game objects, never mutating the sim.
+ */
+export class TableScene extends Phaser.Scene {
+  private readonly balls = new Map<number, Phaser.GameObjects.Image>();
+  private flippers: Phaser.GameObjects.Image[] = [];
+  private plunger!: Phaser.GameObjects.Graphics;
+  private frame: CameraFrame | null = null;
+
+  constructor(private readonly opts: TableSceneOptions) {
+    super({ key: "table" });
+  }
+
+  create(): void {
+    const { table } = this.opts;
+    drawStaticTable(this, table);
+    this.plunger = this.add.graphics();
+    this.flippers = table.flippers.map((def) => {
+      const { key, originX } = flipperTexture(this, def);
+      return this.add
+        .image(def.pivot.x, def.pivot.y, key)
+        .setOrigin(originX, 0.5)
+        .setScale(1 / TEXELS_PER_MM);
+    });
+  }
+
+  update(_time: number, deltaMs: number): void {
+    this.opts.session.advance(deltaMs);
+    const state = this.opts.session.game.sim.state;
+
+    state.flippers.forEach((f, i) => this.flippers[i]?.setRotation(f.angle));
+    drawPlunger(this.plunger, state.plunger);
+    this.syncBalls(state.balls);
+    this.updateCamera(state.balls, deltaMs / 1000);
+  }
+
+  private syncBalls(balls: readonly { id: number; pos: { x: number; y: number }; radius: number }[]): void {
+    const live = new Set<number>();
+    for (const ball of balls) {
+      live.add(ball.id);
+      let sprite = this.balls.get(ball.id);
+      if (!sprite) {
+        sprite = this.add.image(0, 0, ballTexture(this, ball.radius)).setScale(1 / TEXELS_PER_MM).setDepth(10);
+        this.balls.set(ball.id, sprite);
+      }
+      sprite.setPosition(ball.pos.x, ball.pos.y);
+    }
+    for (const [id, sprite] of this.balls) {
+      if (!live.has(id)) {
+        sprite.destroy();
+        this.balls.delete(id);
+      }
+    }
+  }
+
+  private updateCamera(balls: readonly { pos: { x: number; y: number } }[], dt: number): void {
+    const { table, camera, pixelRatio, onView } = this.opts;
+    const view = { width: this.scale.width, height: this.scale.height };
+    this.frame = followFrame(this.frame, followTarget(balls), view, table, camera, dt);
+    const cam = this.cameras.main;
+    cam.setZoom(this.frame.zoom);
+    cam.centerOn(this.frame.center.x, this.frame.center.y);
+
+    const ratio = pixelRatio();
+    onView(
+      viewTransform({
+        zoom: this.frame.zoom / ratio,
+        center: this.frame.center,
+        viewWidth: view.width / ratio,
+        viewHeight: view.height / ratio,
+      }),
+    );
+  }
+}

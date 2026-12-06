@@ -197,6 +197,18 @@ Key points:
 - `checked: true` renders a ✓ checkmark (use for toggleable options).
 - The hook is a no-op outside a window context, so the component is safe to render standalone.
 
+## Pinball (`src/pinball/`)
+
+Pinball uses a layered architecture so the core logic survives a renderer swap. **These rules are non-negotiable:**
+
+- `sim/` (physics, entities, rules) and `content/` (tables, tuning, strings, asset manifest) are **pure TypeScript**: no `phaser`, `react`, `window`, `document`, `Date.now()`, `performance.now()`, `Math.random()` or timers. `sim/` never imports `content/`. Enforced by `src/pinball/__tests__/purity.test.ts`.
+- The sim is **deterministic** and **tick-based** (60 ticks/s, integer ticks). Randomness only via `sim/core/rng.ts`.
+- `render/phaser/` only draws sim state; it never mutates it. `input/` (plain DOM) turns keys/touches into one `SimInput` per tick. `app/` wires it together.
+- Units are millimetres, y down. Gameplay numbers go in `content/` marked `// TUNE`.
+- Physics is custom (not Matter/Phaser physics). No-tunneling comes from substep sizing in `sim/sim.ts` — don't weaken it.
+- Keep files small and single-purpose; add Vitest tests next to the code (`__tests__/`). `npm run test:unit` and `npm run pinball:sim -- --balls 500` (headless bot play; must report 0 escapes).
+- Roadmap: `specs/pinball.todo.md`. Current behaviour: `specs/pinball.md`.
+
 ## NS Doors 97 — key details
 
 NS Doors 97 is the flagship experience. It simulates a 1990s desktop:

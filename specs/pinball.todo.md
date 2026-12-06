@@ -60,11 +60,13 @@ src/pinball/
 - Lesson: dead spots are table-geometry bugs. Inlane guides must end just above the
   flipper pivot so the ball flows onto the flipper; the CLI's timed-out balls find these.
 
-## Phase 2 — Playable table in Phaser
+## Phase 2 — Playable table in Phaser ✅
 
-- Phaser scene draws the sim state with placeholder art; tall table; camera follows ball.
-- Input: keyboard (Z / ? / arrows / space), touch halves for flippers, draggable plunger.
-- Mount in a Doors 97 window and a standalone route.
+- [x] Phaser 4 scene draws the sim state with procedural placeholder art; lazy-loaded chunk.
+- [x] Camera fits table width (with a minimum visible height on wide screens) and eases to follow the lowest ball.
+- [x] Input: keyboard, touch halves for flippers (multi-touch), draggable plunger. Input lives in `input/`, not Phaser.
+- [x] Game flow: 3 balls, serve delay, game over, plunger to restart.
+- [x] Mounted in a Doors 97 window and the `/pinball` standalone route. Old Matter.js game, editor and `matter-js` deleted.
 
 ## Phase 3 — Standard table pieces
 
@@ -78,8 +80,7 @@ src/pinball/
 ## Phase 4 — Polish and cleanup
 
 - Sound hooks with placeholder audio.
-- Delete old `src/experiences/Pinball`, `src/experiences/PinballEditor`, `matter-js`.
-- Graduate this file into `specs/pinball.md`; add a pinball section to `AGENTS.md`/`CLAUDE.md`.
+- Graduate remaining items into `specs/pinball.md`.
 
 ## Later
 

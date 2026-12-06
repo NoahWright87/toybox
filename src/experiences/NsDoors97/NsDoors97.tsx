@@ -31,9 +31,7 @@ import SoundRecorder, { lsGetSoundNames } from "./SoundRecorder";
 import MidiEditor from "../MidiEditor/MidiEditor";
 import ChainReaction from "../ChainReaction/ChainReaction";
 import PegSolitaire from "../PegSolitaire/PegSolitaire";
-import Pinball from "../Pinball/Pinball";
-import classicBoard from "../Pinball/boards/classic.json";
-import type { Board as PinballBoard } from "../Pinball/boardTypes";
+import PinballApp from "../../pinball/app/PinballApp";
 import BombFinder, { type Difficulty as BfDifficulty } from "../BombFinder/BombFinder";
 import CardsLauncher from "../Cards/CardsLauncher";
 import War from "../Cards/War";
@@ -564,7 +562,7 @@ export default function NsDoors97() {
         case "midi-editor":    content = { type: "midi-editor" as const };                     width = 860; break;
         case "chain-reaction": content = { type: "chain-reaction" as const };                  width = 540; break;
         case "peg-solitaire":  content = { type: "peg-solitaire" as const };                   width = 580; break;
-        case "pinball":        content = { type: "pinball" as const };                         width = 360; break;
+        case "pinball":        content = { type: "pinball" as const };                         width = 420; break;
         case "experience": {
           const experience = experiences.find((e) => e.id === id)!;
           content = { type: "app-launcher", experience };
@@ -908,7 +906,7 @@ export default function NsDoors97() {
             <PegSolitaire onQuit={() => closeWindow(win.id)} />
           )}
           {win.content.type === "pinball" && (
-            <Pinball board={classicBoard as PinballBoard} onQuit={() => closeWindow(win.id)} />
+            <PinballApp onQuit={() => closeWindow(win.id)} />
           )}
           {win.content.type === "desktop-display" && (
             <DisplayApp

@@ -1,5 +1,6 @@
 import { Rng } from "./core/rng";
 import { distance } from "./core/vec";
+import { isBallOnPlunger } from "./entities/plunger";
 import type { SimInput } from "./input";
 import type { SimState } from "./sim";
 
@@ -46,10 +47,7 @@ export class AutoPlayer {
   }
 
   private plunger(state: SimState): number {
-    const plunger = state.plunger.def;
-    const onPlunger = state.balls.some(
-      (b) => Math.abs(b.pos.x - plunger.x) < 10 && plunger.ledgeY - b.pos.y < 40 && Math.hypot(b.vel.x, b.vel.y) < 5,
-    );
+    const onPlunger = state.balls.some((b) => isBallOnPlunger(state.plunger.def, b));
     if (this.pullTicks > 0) {
       this.pullTicks--;
       return this.pullTarget;

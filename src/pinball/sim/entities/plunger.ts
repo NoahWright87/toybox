@@ -1,4 +1,4 @@
-import { vec } from "../core/vec";
+import { vec, type Vec2 } from "../core/vec";
 import { capsule } from "../geometry/builders";
 import type { CapsuleShape } from "../geometry/shapes";
 import { createCollider, STATIC, updateCollider } from "../physics/collider";
@@ -89,6 +89,13 @@ export function stepPlunger(p: PlungerState, pull: number, dt: number, pullSpeed
   }
 
   updateCollider(p.face, faceShape(p.def, p.offset), { kind: "translating", velocity: vec(0, velocityY) });
+}
+
+/** True when the ball is sitting (nearly still) in the shooter lane, ready to plunge. */
+export function isBallOnPlunger(def: PlungerDef, ball: { pos: Vec2; vel: Vec2; radius: number }): boolean {
+  const inLane = Math.abs(ball.pos.x - def.x) < def.width / 2;
+  const nearLedge = ball.pos.y > def.ledgeY - def.faceRise - ball.radius * 3;
+  return inLane && nearLedge && Math.hypot(ball.vel.x, ball.vel.y) < 20;
 }
 
 /** Where a freshly served ball sits: on the plunger face at rest. */

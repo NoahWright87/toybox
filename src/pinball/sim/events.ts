@@ -11,4 +11,5 @@ export type SimEvent =
       /** Impact speed along the surface normal (mm/s). */
       readonly speed: number;
     }
-  | { readonly type: "drain"; readonly tick: Tick; readonly ballId: number };
+  | { readonly type: "drain"; readonly tick: Tick; readonly ballId: number }
+  | { readonly type: "gameOver"; readonly tick: Tick };
