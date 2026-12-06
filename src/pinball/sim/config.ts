@@ -1,3 +1,5 @@
+import type { SpinnerPhysics } from "./elements/spinner";
+
 /**
  * Every physics knob the sim needs. The sim never hard-codes these; default
  * values live in content/tuning.ts. Units: mm, seconds, radians.
@@ -22,4 +24,5 @@ export interface SimConfig {
   readonly flipperDownSpeed: number; // rad/s
   readonly plungerPullSpeed: number; // mm/s while pulling back
   readonly plungerFireSpeed: number; // mm/s of the face at full pull
+  readonly spinner: SpinnerPhysics;
 }

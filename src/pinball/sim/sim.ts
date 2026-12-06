@@ -1,13 +1,19 @@
 import { TICK_SECONDS, type Tick } from "./core/time";
 import { ZERO, type Vec2 } from "./core/vec";
 import type { SimConfig } from "./config";
+import { buildElements, type TableElements } from "./elements/buildElements";
+import type { DropBankState } from "./elements/dropTargets";
+import type { Element } from "./elements/element";
+import type { KickbackState } from "./elements/kickback";
+import type { SpinnerState } from "./elements/spinner";
 import { createFlipper, flipperMaxSurfaceSpeed, stepFlipper, type FlipperState } from "./entities/flipper";
 import { createPlunger, plungerBallRest, stepPlunger, type PlungerState } from "./entities/plunger";
-import type { SimEvent } from "./events";
+import type { Emit, SimEvent } from "./events";
 import type { SimInput } from "./input";
 import { createCollider } from "./physics/collider";
 import { collideBall } from "./physics/collide";
 import { integrateBall } from "./physics/integrate";
+import { updateSensor, type Sensor, type SensorListener } from "./physics/sensor";
 import type { Ball, Collider } from "./physics/types";
 import type { TableDef } from "./table";
 
@@ -18,6 +24,9 @@ export interface SimState {
   readonly flippers: readonly FlipperState[];
   readonly plunger: PlungerState;
   readonly walls: readonly Collider[];
+  readonly dropBanks: readonly DropBankState[];
+  readonly spinners: readonly SpinnerState[];
+  readonly kickbacks: readonly KickbackState[];
 }
 
 /**
@@ -31,19 +40,29 @@ export class PinballSim {
   private readonly flippers: FlipperState[];
   private readonly plunger: PlungerState;
   private readonly walls: Collider[];
+  private readonly elements: TableElements;
   private readonly movingColliders: Collider[];
   private readonly staticColliders: Collider[];
+  private readonly sensors: Sensor[];
+  /** Which element owns each collider / sensor id, for hook dispatch. */
+  private readonly owners = new Map<string, Element>();
   readonly substeps: number;
 
   constructor(
     readonly table: TableDef,
     readonly config: SimConfig,
   ) {
-    this.walls = table.walls.map((w) => createCollider(w.id, w.shape, w.material));
+    this.walls = table.walls.map((w) => createCollider(w.id, w.shape, w.material, undefined, w.oneWay));
     this.flippers = table.flippers.map(createFlipper);
     this.plunger = createPlunger(table.plunger);
+    this.elements = buildElements(table, config.spinner);
+    for (const el of this.elements.all) {
+      for (const c of el.colliders) this.owners.set(c.id, el);
+      for (const s of el.sensors) this.owners.set(s.id, el);
+    }
     this.movingColliders = [...this.flippers.map((f) => f.collider), this.plunger.face];
-    this.staticColliders = [...this.walls, this.plunger.ledge];
+    this.staticColliders = [...this.walls, this.plunger.ledge, ...this.elements.all.flatMap((e) => e.colliders)];
+    this.sensors = this.elements.all.flatMap((e) => e.sensors);
     this.substeps = substepCount(table, config);
   }
 
@@ -54,6 +73,9 @@ export class PinballSim {
       flippers: this.flippers,
       plunger: this.plunger,
       walls: this.walls,
+      dropBanks: this.elements.dropBanks,
+      spinners: this.elements.spinners,
+      kickbacks: this.elements.kickbacks,
     };
   }
 
@@ -71,15 +93,22 @@ export class PinballSim {
 
   step(input: SimInput): SimEvent[] {
     const tick = ++this.tick;
+    const events: SimEvent[] = [];
+    const emit: Emit = (e) => events.push({ ...e, tick } as SimEvent);
     const hits = new HitCollector();
     const dt = TICK_SECONDS / this.substeps;
+    const sensorListener = this.sensorListener(emit);
 
     for (let s = 0; s < this.substeps; s++) {
       this.stepMovingParts(input, dt);
-      for (const ball of this.balls) this.stepBall(ball, dt, hits);
+      for (const ball of this.balls) {
+        this.stepBall(ball, dt, hits, emit);
+        for (const sensor of this.sensors) updateSensor(sensor, ball, sensorListener);
+      }
     }
+    for (const el of this.elements.all) el.onTick?.(TICK_SECONDS, this.balls, emit);
 
-    return [...hits.toEvents(tick), ...this.removeDrained(tick)];
+    return [...hits.toEvents(tick), ...events, ...this.removeDrained(tick)];
   }
 
   private stepMovingParts(input: SimInput, dt: number): void {
@@ -91,12 +120,23 @@ export class PinballSim {
     stepPlunger(this.plunger, input.plungerPull, dt, plungerPullSpeed, plungerFireSpeed);
   }
 
-  private stepBall(ball: Ball, dt: number, hits: HitCollector): void {
+  private stepBall(ball: Ball, dt: number, hits: HitCollector, emit: Emit): void {
     const c = this.config;
     integrateBall(ball, dt, c.gravity, c.linearDamping, c.speedCap);
     collideBall(ball, this.movingColliders, this.staticColliders, c.contactIterations, c.restingSpeed, (id, speed) => {
+      this.owners.get(id)?.onHit?.(id, ball, speed, emit);
       if (speed >= c.hitEventMinSpeed) hits.add(ball.id, id, speed);
     });
+  }
+
+  private sensorListener(emit: Emit): SensorListener {
+    return {
+      enter: (sensor, ball) => {
+        emit({ type: "sensorEnter", ballId: ball.id, sensorId: sensor.id, vel: ball.vel });
+        this.owners.get(sensor.id)?.onSensorEnter?.(sensor.id, ball, emit);
+      },
+      exit: (sensor, ball) => emit({ type: "sensorExit", ballId: ball.id, sensorId: sensor.id }),
+    };
   }
 
   private removeDrained(tick: Tick): SimEvent[] {
@@ -105,6 +145,7 @@ export class PinballSim {
       const ball = this.balls[i];
       if (ball.pos.y - ball.radius > this.table.height) {
         this.balls.splice(i, 1);
+        for (const sensor of this.sensors) sensor.inside.delete(ball.id);
         events.unshift({ type: "drain", tick, ballId: ball.id });
       }
     }

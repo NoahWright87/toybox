@@ -7,20 +7,22 @@ import { NO_INPUT, type SimInput } from "../input";
 import type { SimEvent } from "../events";
 import { PinballSim } from "../sim";
 import type { Material } from "../physics/types";
+import type { TableDef } from "../table";
 
 export const WALL: Material = { restitution: 0.5, friction: 0.05 };
 
 /** A table with just the given geometry; the plunger is parked far off to the side. */
 export function testSim(
   shapes: Shape[],
-  opts: { flippers?: FlipperDef[]; config?: Partial<SimConfig>; height?: number } = {},
+  opts: { flippers?: FlipperDef[]; config?: Partial<SimConfig>; height?: number; extras?: Partial<TableDef> } = {},
 ): PinballSim {
   return new PinballSim(
     {
+      ...opts.extras,
       id: "test",
       width: 1000,
       height: opts.height ?? 1000,
-      walls: shapes.map((shape, i) => ({ id: `wall:${i}`, shape, material: WALL })),
+      walls: [...shapes.map((shape, i) => ({ id: `wall:${i}`, shape, material: WALL })), ...(opts.extras?.walls ?? [])],
       flippers: opts.flippers ?? [],
       plunger: {
         id: "plunger",

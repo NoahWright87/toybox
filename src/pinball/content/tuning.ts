@@ -17,4 +17,9 @@ export const DEFAULT_CONFIG: SimConfig = {
   flipperDownSpeed: 16, // TUNE
   plungerPullSpeed: 300, // TUNE
   plungerFireSpeed: 2000, // TUNE
+  spinner: {
+    spinPerSpeed: 0.02, // TUNE: 2000 mm/s through the gate → 40 rad/s
+    damping: 0.4, // TUNE
+    friction: 4, // TUNE
+  },
 };

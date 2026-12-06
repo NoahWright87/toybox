@@ -29,6 +29,10 @@ export function resolveContact(ball: Ball, contact: Contact, restingSpeed: numbe
       ? scale(tangent, Math.max(0, tangentSpeed - collider.material.friction * normalImpulse) / tangentSpeed)
       : tangent;
 
-  ball.vel = add(surfaceVel, add(keptTangent, scale(normal, restitution * impact)));
+  const { kick, kickMinImpact = 0 } = collider.material;
+  const bounce = restitution * impact;
+  const outSpeed = kick !== undefined && impact >= kickMinImpact ? Math.max(bounce, kick) : bounce;
+
+  ball.vel = add(surfaceVel, add(keptTangent, scale(normal, outSpeed)));
   return impact;
 }

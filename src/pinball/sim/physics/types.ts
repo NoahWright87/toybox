@@ -7,6 +7,12 @@ export interface Material {
   readonly restitution: number;
   /** Tangential (sliding) friction coefficient. */
   readonly friction: number;
+  /**
+   * Active kicker (pop bumper, slingshot): when struck at least `kickMinImpact` hard,
+   * the ball leaves at no less than this speed along the surface normal (mm/s).
+   */
+  readonly kick?: number;
+  readonly kickMinImpact?: number;
 }
 
 /** How a collider's surface moves, so hits pick up its velocity (flippers, plunger). */
@@ -21,6 +27,13 @@ export interface Collider {
   bounds: Aabb;
   motion: Motion;
   readonly material: Material;
+  /** Disabled colliders are ignored (e.g. a drop target that has dropped). */
+  enabled: boolean;
+  /**
+   * One-way gate: balls pass freely travelling in this direction and are blocked
+   * coming back the other way.
+   */
+  readonly oneWay?: Vec2;
 }
 
 export interface Ball {

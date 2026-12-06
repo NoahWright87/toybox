@@ -1,4 +1,9 @@
+import type { Vec2 } from "./core/vec";
 import type { Shape } from "./geometry/shapes";
+import type { DropBankDef } from "./elements/dropTargets";
+import type { KickbackDef } from "./elements/kickback";
+import type { PopBumperDef, RolloverDef, SlingshotDef, StandupDef } from "./elements/simpleElements";
+import type { SpinnerDef } from "./elements/spinner";
 import type { FlipperDef } from "./entities/flipper";
 import type { PlungerDef } from "./entities/plunger";
 import type { Material } from "./physics/types";
@@ -8,6 +13,8 @@ export interface WallDef {
   readonly id: string;
   readonly shape: Shape;
   readonly material: Material;
+  /** Makes this wall a one-way gate: balls pass travelling this way only. */
+  readonly oneWay?: Vec2;
 }
 
 /**
@@ -22,4 +29,11 @@ export interface TableDef {
   readonly walls: readonly WallDef[];
   readonly flippers: readonly FlipperDef[];
   readonly plunger: PlungerDef;
+  readonly bumpers?: readonly PopBumperDef[];
+  readonly slingshots?: readonly SlingshotDef[];
+  readonly standups?: readonly StandupDef[];
+  readonly dropBanks?: readonly DropBankDef[];
+  readonly rollovers?: readonly RolloverDef[];
+  readonly spinners?: readonly SpinnerDef[];
+  readonly kickbacks?: readonly KickbackDef[];
 }
