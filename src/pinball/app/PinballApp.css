@@ -4,6 +4,7 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
+  /* In a free-floating desktop window the content has no set height, so give it one. */
   min-height: min(78vh, 760px);
   background: #0c0400;
   outline: none;
@@ -136,4 +137,11 @@
   20% { transform: translateX(-50%) scale(1); }
   80% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* Full-screen windows on phones already have a fixed height: fill it, never exceed it. */
+@media (orientation: portrait) {
+  .pinball-app {
+    min-height: 0;
+  }
 }
