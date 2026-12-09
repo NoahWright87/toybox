@@ -4,7 +4,7 @@ import type { RulesConfig } from "../sim/rules/config";
 export const DEFAULT_RULES: RulesConfig = {
   ballsPerGame: 3, // TUNE
   serveDelayTicks: secondsToTicks(1), // TUNE
-  ballSaveTicks: secondsToTicks(8), // TUNE
+  ballSaveTicks: secondsToTicks(10), // TUNE
   dropBankResetTicks: secondsToTicks(1.5), // TUNE
   maxMultiplier: 5, // TUNE
   skillShotTicks: secondsToTicks(3), // TUNE

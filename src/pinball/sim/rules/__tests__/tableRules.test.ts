@@ -162,12 +162,16 @@ describe("drop bank", () => {
 });
 
 describe("ball save and bonus", () => {
-  it("saves a drain shortly after launch, once", () => {
+  it("saves every drain shortly after launch, and relaunching doesn't extend it", () => {
     const { rules, feed, sensor, tick } = setup();
     expect(rules.trySaveBall(tick())).toBe(false); // not launched yet
     feed([sensor("shooterExit")]);
     expect(rules.state(tick()).ballSaveActive).toBe(true);
     expect(rules.trySaveBall(tick())).toBe(true);
+    expect(rules.trySaveBall(tick())).toBe(true);
+    for (let i = 0; i < DEFAULT_RULES.ballSaveTicks - 10; i++) feed([]);
+    feed([sensor("shooterExit")]); // the saved ball is relaunched
+    for (let i = 0; i < 20; i++) feed([]);
     expect(rules.trySaveBall(tick())).toBe(false);
   });
 

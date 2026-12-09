@@ -29,7 +29,10 @@ NS Doors 97 window (Start → Games → Pinball) and full-page at `/pinball`.
 A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
 
 - **Top:** four rollover lanes (S-T-A-R) feeding three pop bumpers.
-- **Left:** an orbit lane with a spinner; two standup targets on its inner wall.
+- **Left:** an orbit lane with a spinner; two standup targets on its inner wall. One-way
+  gates at both ends: shots go up it and round the top, but a ball coming round the top (every
+  strong plunge) is turned into the playfield, and one falling back down the orbit rolls out
+  toward the left inlane, never straight into the outlane.
 - **Right:** a bank of three drop targets; a small upper flipper (right button) halfway up.
 - **Bottom:** two slingshots, inlanes and outlanes with rollovers, a kickback in the left outlane.
 - **Shooter lane:** a one-way gate at the top lets the ball out but not back in.
@@ -63,8 +66,9 @@ A tall table (520 × 1500 mm, ~40% taller than a standard playfield):
   (once no ball is in the way).
 - **Kickback:** armed at the start of a game. While lit, a ball entering the left outlane is
   fired back up; then it goes dark until the drop bank is cleared again.
-- **Ball save:** for 8 s after the ball leaves the shooter lane, a drain gives the ball back
-  (once per ball). The HUD shows SAVE while it's lit.
+- **Ball save:** for 10 s after a ball first leaves the shooter lane, every drain gives the
+  ball back (relaunching a saved ball doesn't restart the timer). The HUD shows SAVE while
+  it's lit. Plunging must never be what loses a ball.
 - **Multiball:** three lamps at the ramp mouth count ramps. The third ramp starts multiball:
   two more balls are fired up the shooter lane, one at a time (a ball waiting on the plunger
   is fired first). Each ramp during multiball pays the jackpot. Multiball ends when one ball

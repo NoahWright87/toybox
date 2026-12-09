@@ -70,10 +70,26 @@ const leftSling = { a: vec(80, 1190), b: vec(140, 1318), c: vec(80, 1285) };
 
 const GATE_LOW = vec(LANE_X, 380);
 const GATE_HIGH = vec(W, 340);
-const gateUp = (() => {
-  const n = normalize(perp(sub(GATE_HIGH, GATE_LOW)));
-  return n.y < 0 ? n : scale(n, -1); // pass upward, out of the lane
-})();
+/** The side of a gate's line a ball may pass toward: the upward-facing normal. */
+const upwardNormal = (a: Vec2, b: Vec2): Vec2 => {
+  const n = normalize(perp(sub(b, a)));
+  return n.y < 0 ? n : scale(n, -1);
+};
+const gateUp = upwardNormal(GATE_LOW, GATE_HIGH);
+
+// ── Orbit gate ──────────────────────────────────────────────────────────────
+// A ball shot up the orbit passes through. A ball coming round the top arc (every
+// strong plunge) lands on it and rolls off into the playfield instead of dropping
+// down the orbit into the left outlane.
+const ORBIT_GATE_HIGH = vec(0, 262);
+const ORBIT_GATE_LOW = vec(58, 292);
+// Same at the bottom: shots enter the orbit, but a ball falling back down it rolls off
+// into the playfield (toward the left inlane) instead of straight into the outlane.
+// The orbit wall stops short of the gate so the gap between them is wider than a
+// ball; if they met, the gate and wall would form a V the ball sits in.
+const ORBIT_WALL_BOTTOM = 740;
+const ORBIT_EXIT_HIGH = vec(0, 760);
+const ORBIT_EXIT_LOW = vec(75, 805);
 
 // ── Drop target bank (right side, facing the left flipper) ──────────────────
 
@@ -129,7 +145,19 @@ export const NEBULA_TABLE: TableDef = {
     ...walls("laneDivider", polyline([GATE_LOW, vec(LANE_X, H)], WALL)),
     ...walls("laneBottom", polyline(pts([LANE_X, H], [W, H]), WALL)),
     { id: "gate:shooter", shape: capsule(GATE_LOW, GATE_HIGH, 2), material: MATERIALS.wall, oneWay: gateUp },
-    ...walls("orbitWall", polyline(pts([58, 290], [58, 800]), WALL)),
+    ...walls("orbitWall", polyline(pts([58, 290], [58, ORBIT_WALL_BOTTOM]), WALL)),
+    {
+      id: "gate:orbit",
+      shape: capsule(ORBIT_GATE_HIGH, ORBIT_GATE_LOW, 2),
+      material: MATERIALS.wall,
+      oneWay: upwardNormal(ORBIT_GATE_HIGH, ORBIT_GATE_LOW),
+    },
+    {
+      id: "gate:orbitExit",
+      shape: capsule(ORBIT_EXIT_HIGH, ORBIT_EXIT_LOW, 2),
+      material: MATERIALS.wall,
+      oneWay: upwardNormal(ORBIT_EXIT_HIGH, ORBIT_EXIT_LOW),
+    },
     ...walls(
       "topGuides",
       TOP_GUIDES.map((x) => capsule(vec(x, 105), vec(x, 165), 4)),

@@ -93,10 +93,9 @@ export class TableRules {
     this.pickSkillShot();
   }
 
-  /** Should a drain at this tick give the ball back? Spends the save if so. */
+  /** Should a drain at this tick give the ball back? */
   trySaveBall(tick: Tick): boolean {
     if (!this.ballSave.isActive(tick)) return false;
-    this.ballSave.use();
     this.pickSkillShot();
     return true;
   }

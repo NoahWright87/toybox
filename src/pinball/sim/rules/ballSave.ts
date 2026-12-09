@@ -1,32 +1,27 @@
 import type { Tick } from "../core/time";
 
 /**
- * Ball save: for a short time after a ball leaves the shooter lane, draining it
- * gives it back. One save per ball.
+ * Ball save: for a while after a ball first leaves the shooter lane, any drain gives
+ * the ball back, however many times it happens. The timer starts on the first launch
+ * of each ball and is not restarted by relaunching a saved ball, so the window is
+ * bounded. The opening seconds of a ball should never be what loses it.
  */
 export class BallSave {
   private until: Tick | null = null;
-  private available = true;
 
   constructor(private readonly durationTicks: number) {}
 
-  /** A fresh ball: the save is available again, starting when it's launched. */
+  /** A fresh ball: the save starts again when it's launched. */
   reset(): void {
     this.until = null;
-    this.available = true;
   }
 
   /** The ball has left the shooter lane. Starts the timer the first time only. */
   launched(tick: Tick): void {
-    if (this.available && this.until === null) this.until = tick + this.durationTicks;
+    if (this.until === null) this.until = tick + this.durationTicks;
   }
 
   isActive(tick: Tick): boolean {
-    return this.available && this.until !== null && tick <= this.until;
-  }
-
-  /** Spend the save (the drained ball was given back). */
-  use(): void {
-    this.available = false;
+    return this.until !== null && tick <= this.until;
   }
 }
