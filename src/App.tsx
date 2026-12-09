@@ -21,6 +21,8 @@ import MidiEditorPage from "./pages/MidiEditorPage";
 import WordsPage from "./pages/WordsPage";
 import ChainReactionPage from "./pages/ChainReactionPage";
 import PegSolitairePage from "./pages/PegSolitairePage";
+import PinballPage from "./pages/PinballPage";
+import PinballEditorPage from "./pages/PinballEditorPage";
 import GooberDressupPage from "./pages/GooberDressupPage";
 import HellMapEditorPage from "./pages/HellMapEditorPage";
 import CheckersPage from "./pages/CheckersPage";
@@ -58,6 +60,8 @@ export default function App() {
         <Route path="/component-test" element={<DesignPage />} />
         <Route path="/chain-reaction" element={<ChainReactionPage />} />
         <Route path="/peg-solitaire" element={<PegSolitairePage />} />
+        <Route path="/pinball" element={<PinballPage />} />
+        <Route path="/pinball-editor" element={<PinballEditorPage />} />
         <Route path="/goober-dressup" element={<GooberDressupPage />} />
         <Route path="/hell-map-editor" element={<HellMapEditorPage />} />
         <Route path="/checkers" element={<CheckersPage />} />

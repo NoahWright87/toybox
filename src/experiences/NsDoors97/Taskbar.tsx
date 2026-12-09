@@ -111,6 +111,7 @@ const GAMES_ITEMS = [
   { id: "mahjong-solitaire", icon: "🀄", label: "Mahjong Solitaire" },
   { id: "number-muncher", icon: "🔢", label: "Nom Nom Numerals" },
   { id: "peg-solitaire",   icon: "🔴", label: "Peg Solitaire"    },
+  { id: "pinball",         icon: "🎮", label: "Pinball"          },
   { id: "tic-tac-toe",    icon: "✖️",  label: "Tic-Tac-Toe"     },
 ] as const;
 
@@ -130,6 +131,7 @@ const TOOLS_ITEMS = [
 ] as const;
 
 const GAME_DEV_ITEMS = [
+  { id: "pinball-editor", icon: "🛠️", label: "Pinball Editor" },
   { id: "shmup-editor",   icon: "🧩", label: "Shmup Editor"   },
 ] as const;
 

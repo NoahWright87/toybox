@@ -8,6 +8,7 @@ import {
   SHMUP_FOLDER_ID, SHMUP_EXE_ID, SHMUP_SPRITES_ID, SHMUP_SAVES_ID,
   JB_SCORES_ID, BB_SCORES_ID,
   JP_SCORES_ID, JP_STATE_ID, JP_IMAGE_ID,
+  PINBALL_FOLDER_ID, PINBALL_EXE_ID, PINBALL_EDITOR_EXE_ID, PINBALL_TABLES_ID, PINBALL_STATE_ID, PINBALL_EDITOR_DRAFT_ID,
   SHMUP_EDITOR_FOLDER_ID, SHMUP_EDITOR_EXE_ID, SHMUP_EDITOR_TILES_ID, SHMUP_EDITOR_UNITS_ID, SHMUP_EDITOR_UNIT_DRAFT_ID, SHMUP_EDITOR_TILE_DRAFT_ID, SHMUP_EDITOR_LEVEL_ID,
 } from "./types";
 import { THEME_INI } from "../themeTokens";
@@ -396,6 +397,14 @@ export function seedFileSystem(store: FileSystemStore): void {
   store.createFolder(shmupSpritesDir.id, "projectiles");
   // SaveStore's Doors-FS adapter writes save/settings files here (S1 #171).
   store.createFolder(shmupDir.id, "Saves", { id: SHMUP_SAVES_ID });
+
+  // Pinball: the game, its table editor, saved tables (*.TBL) and save files.
+  const pinballDir = store.createFolder(GAMES_ID, "Pinball", { id: PINBALL_FOLDER_ID });
+  store.createFile(pinballDir.id, "Pinball.exe", { id: PINBALL_EXE_ID, fileType: "exe", appId: "pinball" });
+  store.createFile(pinballDir.id, "Table Editor.exe", { id: PINBALL_EDITOR_EXE_ID, fileType: "exe", appId: "pinball-editor" });
+  store.createFolder(pinballDir.id, "Tables", { id: PINBALL_TABLES_ID });
+  store.createFile(pinballDir.id, "SAVE.DAT", { id: PINBALL_STATE_ID, fileType: "dat", content: "" });
+  store.createFile(pinballDir.id, "DRAFT.TBL", { id: PINBALL_EDITOR_DRAFT_ID, fileType: "dat", content: "" });
 
   const tttDir = store.createFolder(GAMES_ID, "Tic-Tac-Toe");
   store.createFile(tttDir.id, "Tic-Tac-Toe.exe", { fileType: "exe", appId: "tictactoe" });

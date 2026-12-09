@@ -13,9 +13,11 @@
     "preview": "vite preview",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "pinball:sim": "vite-node scripts/pinball-sim.ts --"
   },
   "dependencies": {
+    "phaser": "3.90.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-draggable": "^4.5.0",

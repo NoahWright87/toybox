@@ -6,6 +6,7 @@ import {
   JB_SCORES_ID, BB_SCORES_ID,
   JP_SCORES_ID, JP_STATE_ID, JP_IMAGE_ID,
   SHMUP_FOLDER_ID, SHMUP_EXE_ID, SHMUP_SPRITES_ID, SHMUP_SAVES_ID,
+  PINBALL_FOLDER_ID, PINBALL_EXE_ID, PINBALL_EDITOR_EXE_ID, PINBALL_TABLES_ID, PINBALL_STATE_ID, PINBALL_EDITOR_DRAFT_ID,
   SHMUP_EDITOR_FOLDER_ID, SHMUP_EDITOR_EXE_ID, SHMUP_EDITOR_TILES_ID, SHMUP_EDITOR_UNITS_ID, SHMUP_EDITOR_UNIT_DRAFT_ID, SHMUP_EDITOR_TILE_DRAFT_ID, SHMUP_EDITOR_LEVEL_ID,
 } from "./types";
 import { THEME_INI } from "../themeTokens";
@@ -314,6 +315,35 @@ export class FileSystemStore {
       }
     }
     this.batch(() => seedFileSystem(this));
+  }
+
+  /** Pinball folder, .exe files, Tables folder and save files (existing sessions). */
+  private migratePinball(): boolean {
+    const gamesDir = this.getNodeByPath("C:\\Programs\\Games");
+    if (gamesDir?.kind !== "folder") return false;
+    let changed = false;
+    const now = Date.now();
+    const folder = (id: string, name: string, parentId: string) => {
+      if (this.nodes.has(id)) return;
+      this.nodes.set(id, { id, kind: "folder", name, parentId, createdAt: now, modifiedAt: now, system: false } as FSFolder);
+      changed = true;
+    };
+    const file = (id: string, name: string, fileType: "exe" | "dat", appId?: string) => {
+      if (this.nodes.has(id)) return;
+      this.nodes.set(id, {
+        id, kind: "file", name, parentId: PINBALL_FOLDER_ID, createdAt: now, modifiedAt: now,
+        fileType, content: "", mimeType: fileType === "exe" ? "application/octet-stream" : "text/plain",
+        system: false, readonly: false, ...(appId ? { appId } : {}),
+      } as FSFile);
+      changed = true;
+    };
+    folder(PINBALL_FOLDER_ID, "Pinball", gamesDir.id);
+    file(PINBALL_EXE_ID, "Pinball.exe", "exe", "pinball");
+    file(PINBALL_EDITOR_EXE_ID, "Table Editor.exe", "exe", "pinball-editor");
+    folder(PINBALL_TABLES_ID, "Tables", PINBALL_FOLDER_ID);
+    file(PINBALL_STATE_ID, "SAVE.DAT", "dat");
+    file(PINBALL_EDITOR_DRAFT_ID, "DRAFT.TBL", "dat");
+    return changed;
   }
 
   private migrate(): void {
@@ -978,6 +1008,8 @@ export class FileSystemStore {
         }
       }
     }
+
+    if (this.migratePinball()) changed = true;
 
     if (changed) this.save();
   }

@@ -217,4 +217,18 @@ export const experiences: Experience[] = [
     category: "toy",
     path: "/shmup-editor",
   },
+  {
+    id: "pinball",
+    title: "Pinball",
+    description: "Classic retro pinball. Hit bumpers, light lanes, and rack up a high score. 3 balls — don't drain!",
+    category: "game",
+    path: "/pinball",
+  },
+  {
+    id: "pinball-editor",
+    title: "Pinball Table Editor",
+    description: "Build your own pinball tables: draw curved walls and ramps, place bumpers, targets and flippers, then play-test them instantly.",
+    category: "toy",
+    path: "/pinball-editor",
+  },
 ];
