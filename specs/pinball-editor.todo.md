@@ -32,7 +32,7 @@ Lets the player (and the product owner) build pinball tables in the browser and 
       existing table test (launch safety, dead spots, ramp reachability via sim).
 - [x] Round-trip and validation tests (bad docs are rejected with a reason, not a crash).
 
-### E2 — Editor shell
+### E2 — Editor shell ✅
 - Route `/pinball-editor`; Doors Start → Game Dev → Pinball Editor; Pinball Game menu →
   "Table Editor…".
 - SVG canvas: pan/zoom, grid + snap, select/move, multi-select, undo/redo, delete, duplicate.
@@ -40,13 +40,13 @@ Lets the player (and the product owner) build pinball tables in the browser and 
   click a point to toggle corner/smooth; click a segment to insert a point.
 - Element palette for every item type; properties panel.
 
-### E3 — Files
+### E3 — Files ✅
 - Save / Save As / Open in `C:\Games\Pinball\*.TBL` via `fsStore`.
 - New: blank template or copy of Nebula.
 - Export JSON (download) / Import JSON.
 - Pinball: Game → Table lists Nebula plus the player's tables.
 
-### E4 — Play-test
+### E4 — Play-test ✅
 - Play button runs the current doc in the real game inside the editor; Esc returns.
 
 ### E5 — Ghost-ball preview

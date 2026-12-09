@@ -24,6 +24,8 @@ export const STRINGS = {
   menuGame: "Game",
   menuNewGame: "New Game",
   menuExit: "Exit",
+  menuTableEditor: "Table Editor…",
+  tableLoadFailed: (why: string) => `Couldn't load that table: ${why}`,
   help: [
     "Space / ↓ — hold to pull the plunger, release to launch",
     "Z / ← / Left Shift — left flipper",

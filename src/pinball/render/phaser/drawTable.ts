@@ -9,21 +9,33 @@ import { postTexture, TEXELS_PER_MM } from "./placeholderTextures";
 export function drawStaticTable(scene: Phaser.Scene, table: TableDef): void {
   drawPlayfield(scene.add.graphics(), table);
   const walls = scene.add.graphics();
+  const capsules: CapsuleShape[] = [];
+  const arcs: ArcShape[] = [];
   for (const wall of table.walls) {
     const shape = wall.shape;
     if (shape.kind === "capsule" && isPoint(shape)) {
-      scene.add
-        .image(shape.a.x, shape.a.y, postTexture(scene, shape.ra))
-        .setScale(1 / TEXELS_PER_MM);
+      scene.add.image(shape.a.x, shape.a.y, postTexture(scene, shape.ra)).setScale(1 / TEXELS_PER_MM);
     } else if (shape.kind === "capsule" && wall.oneWay) {
       walls.lineStyle(shape.ra * 2, PALETTE.gate).lineBetween(shape.a.x, shape.a.y, shape.b.x, shape.b.y);
     } else if (shape.kind === "capsule") {
-      drawCapsule(walls, shape);
+      capsules.push(shape);
     } else {
-      drawArc(walls, shape);
+      arcs.push(shape);
     }
   }
+  // Every shadow before any highlight: a curved wall is many short pieces, and
+  // drawing piece by piece would let each shadow cover its neighbour's highlight.
+  for (const [extra, color] of BEVEL) {
+    for (const c of capsules) drawCapsule(walls, c, extra, color);
+    for (const a of arcs) drawArc(walls, a, extra, color);
+  }
 }
+
+/** Shadow then light: a bevelled Win95 look. */
+const BEVEL = [
+  [1.5, PALETTE.wallShadow],
+  [0, PALETTE.wallLight],
+] as const;
 
 const isPoint = (c: CapsuleShape) => c.a.x === c.b.x && c.a.y === c.b.y;
 
@@ -39,29 +51,18 @@ function drawPlayfield(g: Phaser.GameObjects.Graphics, table: TableDef): void {
   }
 }
 
-/** Two passes (shadow then light) give the walls a bevelled Win95 look. */
-function drawCapsule(g: Phaser.GameObjects.Graphics, c: CapsuleShape): void {
-  for (const [extra, color] of [
-    [1.5, PALETTE.wallShadow],
-    [0, PALETTE.wallLight],
-  ] as const) {
-    const r = Math.max(c.ra, c.rb) + extra;
-    g.lineStyle(r * 2, color);
-    g.lineBetween(c.a.x, c.a.y, c.b.x, c.b.y);
-    g.fillStyle(color);
-    g.fillCircle(c.a.x, c.a.y, c.ra + extra);
-    g.fillCircle(c.b.x, c.b.y, c.rb + extra);
-  }
+function drawCapsule(g: Phaser.GameObjects.Graphics, c: CapsuleShape, extra: number, color: number): void {
+  const r = Math.max(c.ra, c.rb) + extra;
+  g.lineStyle(r * 2, color);
+  g.lineBetween(c.a.x, c.a.y, c.b.x, c.b.y);
+  g.fillStyle(color);
+  g.fillCircle(c.a.x, c.a.y, c.ra + extra);
+  g.fillCircle(c.b.x, c.b.y, c.rb + extra);
 }
 
-function drawArc(g: Phaser.GameObjects.Graphics, a: ArcShape): void {
-  for (const [extra, color] of [
-    [1.5, PALETTE.wallShadow],
-    [0, PALETTE.wallLight],
-  ] as const) {
-    g.lineStyle((a.thickness + extra) * 2, color);
-    g.beginPath();
-    g.arc(a.center.x, a.center.y, a.radius, a.start, a.start + a.sweep, false);
-    g.strokePath();
-  }
+function drawArc(g: Phaser.GameObjects.Graphics, a: ArcShape, extra: number, color: number): void {
+  g.lineStyle((a.thickness + extra) * 2, color);
+  g.beginPath();
+  g.arc(a.center.x, a.center.y, a.radius, a.start, a.start + a.sweep, false);
+  g.strokePath();
 }

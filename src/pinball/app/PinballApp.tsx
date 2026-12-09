@@ -1,122 +1,77 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useWindowMenus } from "../../components/Window/useWindowMenus";
 import type { MenuBarMenu } from "../../components/MenuBar/MenuBar";
-import { DEFAULT_CAMERA } from "../content/camera";
-import { DEFAULT_CONTROLS } from "../content/controls";
-import { DEFAULT_RULES } from "../content/rules";
+import { fsStore } from "../../experiences/NsDoors97/filesystem/FileSystemStore";
 import { STRINGS } from "../content/strings";
 import { DEFAULT_TABLE } from "../content/tables";
-import { DEFAULT_CONFIG } from "../content/tuning";
-import { PinballControls } from "../input/controls";
-import type { ViewTransform } from "../input/types";
-import type { GameStatus } from "../sim/rules/game";
-import { messageFor } from "./messages";
-import { PinballHud } from "./PinballHud";
-import { PinballSession } from "./session";
-import "./PinballApp.css";
-
-const MESSAGE_MS = 2000;
+import { TABLE_LIBRARY } from "../content/tables/library";
+import { listTableFiles, readTableFile, type TableFile } from "../files/tableFiles";
+import type { TableDef } from "../sim/table";
+import { compileTable } from "../table/compile";
+import { PinballGameView } from "./PinballGameView";
+import type { PinballSession } from "./session";
 
 interface PinballAppProps {
-  onQuit?: () => void;
+  readonly onQuit?: () => void;
+  /** Open the table editor (the menu item is hidden without it). */
+  readonly onOpenEditor?: () => void;
 }
 
-/**
- * Hosts a pinball session: wires input, the sim session and the (lazy-loaded)
- * Phaser renderer to a DOM element, and shows the HUD and window menus.
- */
-export default function PinballApp({ onQuit }: PinballAppProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+/** Built-in tables first, then the player's own from C:\Programs\Games\Pinball\Tables. */
+const BUILT_IN = "builtin:nebula";
+
+/** The Pinball game window: the game view plus its menus and table choice. */
+export default function PinballApp({ onQuit, onOpenEditor }: PinballAppProps) {
   const sessionRef = useRef<PinballSession | null>(null);
-  const [status, setStatus] = useState<GameStatus | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [message, setMessage] = useState<{ text: string; key: number } | null>(null);
-  const [touchHints, setTouchHints] = useState(() => window.matchMedia?.("(pointer: coarse)").matches ?? false);
+  const [tableKey, setTableKey] = useState(BUILT_IN);
+  const [files, setFiles] = useState<TableFile[]>(listTableFiles);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    const stage = stageRef.current;
-    if (!root || !stage) return;
+  // Keep the Table menu in step with files saved by the editor.
+  useEffect(() => fsStore.subscribe(() => setFiles(listTableFiles())), []);
 
-    let view: ViewTransform | null = null;
-    const controls = new PinballControls(root, DEFAULT_TABLE.plunger, DEFAULT_CONTROLS, () => view);
-    const session = new PinballSession(DEFAULT_TABLE, DEFAULT_CONFIG, DEFAULT_RULES, controls, randomSeed);
-    sessionRef.current = session;
-    const unsubscribe = session.subscribe(setStatus);
-    let messageTimer: ReturnType<typeof setTimeout> | undefined;
-    const unlisten = session.onEvents((events) => {
-      const text = events.map(messageFor).filter((m): m is string => m !== null).pop();
-      if (!text) return;
-      setMessage({ text, key: Date.now() });
-      clearTimeout(messageTimer);
-      messageTimer = setTimeout(() => setMessage(null), MESSAGE_MS);
-    });
-    exposeForDevTools(session);
+  const table = useMemo<TableDef>(() => {
+    if (tableKey === BUILT_IN) return DEFAULT_TABLE;
+    const result = readTableFile(tableKey);
+    if (!result.ok) return DEFAULT_TABLE;
+    return compileTable(result.doc, TABLE_LIBRARY);
+  }, [tableKey]);
 
-    let unmount: (() => void) | null = null;
-    let cancelled = false;
-    import("../render/phaser/mountPhaser").then(({ mountPhaser }) => {
-      if (cancelled) return;
-      unmount = mountPhaser(stage, {
-        session,
-        table: DEFAULT_TABLE,
-        camera: DEFAULT_CAMERA,
-        onView: (v) => {
-          view = v;
-        },
-      });
-      setLoaded(true);
-    });
-    root.focus({ preventScroll: true });
-
-    return () => {
-      cancelled = true;
-      unmount?.();
-      unsubscribe();
-      unlisten();
-      clearTimeout(messageTimer);
-      controls.destroy();
-      sessionRef.current = null;
-    };
-  }, []);
+  const chooseTable = (key: string) => {
+    if (key !== BUILT_IN) {
+      const result = readTableFile(key);
+      if (!result.ok) return setError(STRINGS.tableLoadFailed(result.error));
+    }
+    setError(null);
+    setTableKey(key);
+  };
 
   const menus = useMemo<MenuBarMenu[]>(
     () => [
       {
         label: STRINGS.menuGame,
         items: [
-          {
-            label: STRINGS.menuNewGame,
-            onClick: () => {
-              sessionRef.current?.newGame();
-              rootRef.current?.focus({ preventScroll: true });
-            },
-          },
+          { label: STRINGS.menuNewGame, onClick: () => sessionRef.current?.newGame() },
+          { separator: true as const },
+          { label: "Nebula", checked: tableKey === BUILT_IN, onClick: () => chooseTable(BUILT_IN) },
+          ...files.map((f) => ({ label: f.name, checked: tableKey === f.id, onClick: () => chooseTable(f.id) })),
+          ...(onOpenEditor ? [{ separator: true as const }, { label: STRINGS.menuTableEditor, onClick: onOpenEditor }] : []),
           ...(onQuit ? [{ separator: true as const }, { label: STRINGS.menuExit, onClick: onQuit }] : []),
         ],
       },
     ],
-    [onQuit],
+    [onQuit, onOpenEditor, files, tableKey],
   );
   useWindowMenus(menus);
 
   return (
-    <div
-      ref={rootRef}
-      className="pinball-app"
-      tabIndex={0}
-      onPointerDown={(e) => setTouchHints(e.pointerType === "touch")}
-    >
-      <div ref={stageRef} className="pinball-app__stage" />
-      <PinballHud status={status} loaded={loaded} touchHints={touchHints} message={message} />
-    </div>
+    <>
+      <PinballGameView key={tableKey} table={table} sessionRef={sessionRef} />
+      {error && (
+        <div className="pinball-app__error" onClick={() => setError(null)}>
+          {error}
+        </div>
+      )}
+    </>
   );
-}
-
-/** Each game gets a fresh seed so the skill-shot lane varies (the sim itself stays deterministic). */
-const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
-
-function exposeForDevTools(session: PinballSession): void {
-  if (import.meta.env.DEV) (window as unknown as { __pinball?: PinballSession }).__pinball = session;
 }

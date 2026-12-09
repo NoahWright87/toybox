@@ -131,6 +131,7 @@ const TOOLS_ITEMS = [
 ] as const;
 
 const GAME_DEV_ITEMS = [
+  { id: "pinball-editor", icon: "🛠️", label: "Pinball Editor" },
   { id: "shmup-editor",   icon: "🧩", label: "Shmup Editor"   },
 ] as const;
 

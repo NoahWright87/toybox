@@ -37,6 +37,12 @@ export const SHMUP_EDITOR_UNITS_ID = "fs:shmup-editor-units";
 export const SHMUP_EDITOR_UNIT_DRAFT_ID = "fs:shmup-editor-unit-draft";
 export const SHMUP_EDITOR_TILE_DRAFT_ID = "fs:shmup-editor-tile-draft";
 export const SHMUP_EDITOR_LEVEL_ID  = "fs:shmup-editor-level";
+export const PINBALL_FOLDER_ID        = "fs:pinball";
+export const PINBALL_EXE_ID           = "fs:pinball-exe";
+export const PINBALL_EDITOR_EXE_ID    = "fs:pinball-editor-exe";
+export const PINBALL_TABLES_ID        = "fs:pinball-tables";
+export const PINBALL_STATE_ID         = "fs:pinball-state";
+export const PINBALL_EDITOR_DRAFT_ID  = "fs:pinball-editor-draft";
 
 export type FSFileType =
   | "text" | "exe" | "bat" | "sys" | "scr" | "drv"

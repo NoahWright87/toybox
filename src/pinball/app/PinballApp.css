@@ -145,3 +145,19 @@
     min-height: 0;
   }
 }
+
+.pinball-app__error {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 40px;
+  padding: 8px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  color: #cc4400;
+  z-index: 5;
+  cursor: pointer;
+}

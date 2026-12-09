@@ -33,6 +33,7 @@ import ShmupEditor from "../ShmupEditor/ShmupEditor";
 import ChainReaction from "../ChainReaction/ChainReaction";
 import PegSolitaire from "../PegSolitaire/PegSolitaire";
 import PinballApp from "../../pinball/app/PinballApp";
+import PinballEditor from "../../pinball/editor/PinballEditor";
 import GooberDressup from "../GooberDressup/GooberDressup";
 import MahjongSolitaire from "../MahjongSolitaire/MahjongSolitaire";
 import JigsawPuzzle from "../JigsawPuzzle/JigsawPuzzle";
@@ -102,7 +103,8 @@ type AppAction =
   | "jigsaw-puzzle"
   | "design"
   | "shmup-editor"
-  | "pinball";
+  | "pinball"
+  | "pinball-editor";
 
 interface AppDef {
   title: string;
@@ -142,6 +144,7 @@ const APP_REGISTRY: Record<string, AppDef> = {
   "design":          { title: "Design",             icon: "🎛️", action: "design"          },
   "shmup-editor":    { title: "Shmup Editor",       icon: "🧩", action: "shmup-editor"    },
   "pinball":         { title: "Pinball",            icon: "🎮", action: "pinball"         },
+  "pinball-editor":  { title: "Pinball Editor",     icon: "🛠️", action: "pinball-editor"  },
 };
 
 // ── Desktop icon helpers ───────────────────────────────────────────────────────
@@ -158,6 +161,7 @@ const APP_ICON_MAP: Record<string, string> = {
   "screensavers":   "💤",
   "midi-editor":    "🎹",
   "shmup-editor":   "🧩",
+  "pinball-editor": "🛠️",
 };
 
 function desktopNodeIcon(node: FSNode): string {
@@ -206,7 +210,8 @@ type WindowContent =
   | { type: "jigsaw-puzzle" }
   | { type: "design" }
   | { type: "shmup-editor" }
-  | { type: "pinball" };
+  | { type: "pinball" }
+  | { type: "pinball-editor" };
 
 interface OpenWindow {
   id: string;
@@ -551,6 +556,7 @@ export default function NsDoors97() {
         case "design":          content = { type: "design" as const };            width = 720; break;
         case "shmup-editor":    content = { type: "shmup-editor" as const };      width = 900; break;
         case "pinball":         content = { type: "pinball" as const };           width = 420; break;
+        case "pinball-editor":  content = { type: "pinball-editor" as const };    width = 980; break;
         case "experience": {
           const experience = experiences.find((e) => e.id === id)!;
           content = { type: "app-launcher", experience };
@@ -1126,7 +1132,10 @@ export default function NsDoors97() {
             <ShmupEditor />
           )}
           {win.content.type === "pinball" && (
-            <PinballApp onQuit={() => closeWindow(win.id)} />
+            <PinballApp onQuit={() => closeWindow(win.id)} onOpenEditor={() => openWindow("pinball-editor")} />
+          )}
+          {win.content.type === "pinball-editor" && (
+            <PinballEditor onQuit={() => closeWindow(win.id)} />
           )}
           {win.content.type === "desktop-display" && (
             <DisplayApp

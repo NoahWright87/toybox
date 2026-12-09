@@ -1,8 +1,10 @@
+import { useNavigate } from "react-router-dom";
 import StandaloneWindow from "../components/StandaloneWindow/StandaloneWindow";
 import PinballApp from "../pinball/app/PinballApp";
 import { STRINGS } from "../pinball/content/strings";
 
 export default function PinballPage() {
+  const navigate = useNavigate();
   return (
     <StandaloneWindow
       title={STRINGS.title}
@@ -16,7 +18,7 @@ export default function PinballPage() {
         </ul>
       }
     >
-      <PinballApp />
+      <PinballApp onOpenEditor={() => navigate("/pinball-editor")} />
     </StandaloneWindow>
   );
 }

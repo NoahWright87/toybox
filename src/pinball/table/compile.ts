@@ -27,13 +27,13 @@ export interface TableLibrary {
 const DEG = Math.PI / 180;
 /** Curves are laid down as short straight pieces this long (mm). */
 export const CURVE_STEP = 8;
-const SENSOR_RADIUS = 3;
-const ELEMENT_RADIUS = 4;
-const RAMP_RAIL_RADIUS = 3;
+export const SENSOR_RADIUS = 3;
+export const ELEMENT_RADIUS = 4;
+export const RAMP_RAIL_RADIUS = 3;
 const DROP_GAP = 8;
 const PLUNGER_FACE_RISE = 3;
 
-const toVec = (p: DocPoint): Vec2 => vec(p.x, p.y);
+export const toVec = (p: DocPoint): Vec2 => vec(p.x, p.y);
 
 /**
  * The points a path actually follows: straight between corners and the two ends,
@@ -62,7 +62,7 @@ function sideNormal(points: readonly Vec2[], side: "left" | "right"): Vec2 {
 }
 
 /** A capsule centred at (x, y), `len` long, pointing at `angleDeg`. */
-function centredCapsule(x: number, y: number, len: number, angleDeg: number, r: number) {
+export function centredCapsule(x: number, y: number, len: number, angleDeg: number, r: number) {
   const half = scale(fromAngle(angleDeg * DEG), len / 2);
   const c = vec(x, y);
   return capsule(sub(c, half), add(c, half), r);
@@ -206,15 +206,19 @@ export function compileTable(doc: TableDoc, lib: TableLibrary): TableDef {
 }
 
 /** Targets share the bank line evenly, with a small gap between neighbours. */
-function dropBank(id: string, a: Vec2, b: Vec2, count: number, lib: TableLibrary): DropBankDef {
+export function dropTargetSegments(a: Vec2, b: Vec2, count: number): { a: Vec2; b: Vec2 }[] {
   const along = sub(b, a);
   const dir = normalize(along);
   const slot = length(along) / count;
   const half = Math.max(2, (slot - DROP_GAP) / 2);
-  const targets = Array.from({ length: count }, (_, i) => {
+  return Array.from({ length: count }, (_, i) => {
     const c = add(a, scale(dir, slot * (i + 0.5)));
     return { a: sub(c, scale(dir, half)), b: add(c, scale(dir, half)) };
   });
+}
+
+function dropBank(id: string, a: Vec2, b: Vec2, count: number, lib: TableLibrary): DropBankDef {
+  const targets = dropTargetSegments(a, b, count);
   return { id, targets, radius: ELEMENT_RADIUS, material: lib.target, dropMinImpact: lib.dropMinImpact };
 }
 

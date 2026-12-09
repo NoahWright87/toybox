@@ -224,4 +224,11 @@ export const experiences: Experience[] = [
     category: "game",
     path: "/pinball",
   },
+  {
+    id: "pinball-editor",
+    title: "Pinball Table Editor",
+    description: "Build your own pinball tables: draw curved walls and ramps, place bumpers, targets and flippers, then play-test them instantly.",
+    category: "toy",
+    path: "/pinball-editor",
+  },
 ];
