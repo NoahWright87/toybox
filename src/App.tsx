@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HomePage from "./pages/HomePage";
 import StarfieldPage from "./pages/StarfieldPage";
 import FireworksPage from "./pages/FireworksPage";
 import BouncingShapesPage from "./pages/BouncingShapesPage";
@@ -16,20 +15,27 @@ import NsToSPage from "./pages/NsToSPage";
 import DuckHuntPage from "./pages/DuckHuntPage";
 import NsArtPage from "./pages/NsArtPage";
 import HellPage from "./pages/HellzonePage";
-import ComponentTestPage from "./pages/ComponentTestPage";
+import DesignPage from "./pages/DesignPage";
 import PoolPage from "./pages/PoolPage";
 import MidiEditorPage from "./pages/MidiEditorPage";
 import WordsPage from "./pages/WordsPage";
 import ChainReactionPage from "./pages/ChainReactionPage";
 import PegSolitairePage from "./pages/PegSolitairePage";
 import PinballPage from "./pages/PinballPage";
+import GooberDressupPage from "./pages/GooberDressupPage";
+import HellMapEditorPage from "./pages/HellMapEditorPage";
+import CheckersPage from "./pages/CheckersPage";
+import MahjongSolitairePage from "./pages/MahjongSolitairePage";
+import JazzballPage from "./pages/JazzballPage";
+import BrickBreakerPage from "./pages/BrickBreakerPage";
+import JigsawPuzzlePage from "./pages/JigsawPuzzlePage";
+import ShmupEditorPage from "./pages/ShmupEditorPage";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<NsDoors97Page />} />
-        <Route path="/toybox" element={<HomePage />} />
         <Route path="/starfield" element={<StarfieldPage />} />
         <Route path="/fireworks" element={<FireworksPage />} />
         <Route path="/bouncing-shapes" element={<BouncingShapesPage />} />
@@ -49,10 +55,19 @@ export default function App() {
         <Route path="/pool" element={<PoolPage />} />
         <Route path="/midi-editor" element={<MidiEditorPage />} />
         <Route path="/words" element={<WordsPage />} />
-        <Route path="/component-test" element={<ComponentTestPage />} />
+        <Route path="/design" element={<DesignPage />} />
+        <Route path="/component-test" element={<DesignPage />} />
         <Route path="/chain-reaction" element={<ChainReactionPage />} />
         <Route path="/peg-solitaire" element={<PegSolitairePage />} />
         <Route path="/pinball" element={<PinballPage />} />
+        <Route path="/goober-dressup" element={<GooberDressupPage />} />
+        <Route path="/hell-map-editor" element={<HellMapEditorPage />} />
+        <Route path="/checkers" element={<CheckersPage />} />
+        <Route path="/mahjong-solitaire" element={<MahjongSolitairePage />} />
+        <Route path="/jazzball" element={<JazzballPage />} />
+        <Route path="/brick-breaker" element={<BrickBreakerPage />} />
+        <Route path="/jigsaw-puzzle" element={<JigsawPuzzlePage />} />
+        <Route path="/shmup-editor" element={<ShmupEditorPage />} />
       </Routes>
     </BrowserRouter>
   );

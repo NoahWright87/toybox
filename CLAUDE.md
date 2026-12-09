@@ -14,7 +14,7 @@ The aesthetic is retro **Windows 9X era**: beveled chrome, `#c0c0c0` gray panels
 |---|---|
 | Framework | React 18 + TypeScript + Vite |
 | Routing | `react-router-dom` v6 |
-| Design system | `@noahwright/design` — provides `Layout`, `Header`, `Footer`, `Card`, `CardGrid`, `Container`, `Heading`, `Text`, `Pill`, `Link`, `Button` |
+| Design system | In-repo. CSS design tokens in `src/theme.css` (`:root` palette + `.bevel-*` utilities) and reusable chrome in `src/components/` (`Window`, `MenuBar`, `StandaloneWindow`, `Tabs`). Browse/edit it live in the **Design** app (`/design`). |
 | Font | "Press Start 2P" (Google Fonts, loaded in `index.html`) |
 | Testing | Playwright |
 | Build output | Static; deployed as built files |
@@ -25,7 +25,7 @@ The aesthetic is retro **Windows 9X era**: beveled chrome, `#c0c0c0` gray panels
 |---|---|---|
 | `/` | `NsDoors97Page` | The OS desktop — main entry point |
 | `/doors97` | `NsDoors97Page` | Alias |
-| `/toybox` | `HomePage` | Retro card grid launcher (secondary) |
+| `/design` | `DesignPage` | Design-system gallery + live theme editor (→ design.doors97.com) |
 | `/tic-tac-toe` | `TicTacToePage` | |
 | `/word-whirlwind` | `WordWhirlwindPage` | |
 | `/typing-racer` | `TypingRacerPage` | |
@@ -39,13 +39,14 @@ The aesthetic is retro **Windows 9X era**: beveled chrome, `#c0c0c0` gray panels
 ```
 src/
   App.tsx                   # BrowserRouter + route table
-  main.tsx                  # Entry; imports design system CSS
+  main.tsx                  # Entry; imports theme.css then index.css
+  theme.css                 # Design tokens (:root palette + .bevel-* utilities)
   index.css                 # Base resets
   data/
     experiences.ts          # Registry: id, title, path, category, description
   pages/
-    HomePage.tsx / .css     # Retro card grid launcher
     NsDoors97Page.tsx       # Wraps NsDoors97 experience
+    DesignPage.tsx          # Design system gallery at /design
     TicTacToePage.tsx / .css
     WordWhirlwindPage.tsx / .css
     TypingRacerPage.tsx / .css
@@ -74,7 +75,7 @@ src/
 2. Create `src/pages/{Name}Page.tsx` (and `.css`) — wraps the component with the retro page background and `HelpOverlay`.
 3. Add a route in `src/App.tsx`.
 4. Add an entry to `src/data/experiences.ts`.
-5. Embed the experience as a window inside NS Doors 97 if appropriate.
+5. Embed the experience as a window inside NS Doors 97 if appropriate — **including the Start Menu / Taskbar entry**. See `src/experiences/NsDoors97/CLAUDE.md` for the full registration checklist. It is easy to wire up the window/registry/filesystem pieces and forget the Taskbar's `GAMES_ITEMS`/`TOOLS_ITEMS` list, leaving the app launchable only via the file browser.
 6. Create `specs/{name}.md` documenting current behavior.
 
 ## Retro aesthetic — the rules
@@ -213,28 +214,158 @@ Pinball uses a layered architecture so the core logic survives a renderer swap. 
 
 ## NS Doors 97 — key details
 
-NS Doors 97 is the flagship experience. It simulates a 1990s desktop:
+NS Doors 97 is the flagship experience. It simulates a 1990s desktop OS (a Noahsoft parody of Windows 95/98):
 - Draggable windows (`react-draggable`)
-- Desktop icons, taskbar with Start menu
+- Desktop icons driven by the real virtual filesystem (see below)
+- Taskbar with Start menu, clock
 - Screensaver system (activates after idle timeout)
-- Built-in apps: file browser, About Noahsoft dialog, simulated internet browser, Tic-Tac-Toe window
+- Built-in apps: file browser (My Doors), Recycle Bin, About dialog, simulated browser, Notebook, NS Art, Sound Recorder, MIDI Editor, NS-TOS terminal, all games
 - All windows use Win95-style chrome: title bar (orange/brown gradient), close/min/max buttons, beveled borders
 
-### Adding a new app/game to NS Doors 97
+## Unified Virtual Filesystem — architecture and rules
 
-There are **three separate places** that must all be updated — missing any one of them is a recurring mistake:
+**This is the single most important system in Doors 97.** Everything that persists data goes through it. No exceptions.
 
-1. **`NsDoors97.tsx`** — four changes:
-   - Add to `AppAction` union type
-   - Add to `APP_REGISTRY` (id → title/icon/action)
-   - Add to `WindowContent` union type
-   - Add `case` in the `openWindow()` switch statement
-   - Add the render conditional inside the window map (`win.content.type === "..."`)
-   - Add the import for the component at the top
+### Philosophy: NS Doors 97 is hackable
 
-2. **`Taskbar.tsx`** — add an entry to `GAMES_ITEMS` (or `TOOLS_ITEMS`). **This is the Start menu list.** Without this the app will open when double-clicked from the desktop but will NOT appear in Start → Games. This step is easy to forget — don't skip it.
+This is intentional design. Users can open files in the fake OS and make changes that have real effects:
+- **Scores** — SCORES.DAT files are plaintext JSON in each game's folder. Open in Notebook, edit the number, save. Your score changes. This is a feature.
+- **Config/INI files** — `win.ini` and `system.ini` in `C:\System\` are (progressively) wired to real OS behavior. Agents should wire up settings rather than leaving them decorative. Example: `[Desktop] Wallpaper=...` should change the desktop wallpaper.
+- **Desktop** — users can add/remove shortcuts, files, and folders on the desktop. The system icons (My Doors, Dumpster) are protected (`system: true`) and cannot be deleted.
+- **App assets (future)** — bundled assets (HELL sprites, wallpapers, sound effects) have FS counterparts. If a user draws a new sprite in NS Art and saves it at the right FS path, the game uses their version on next load. Detection is path-based: non-empty FS file content wins over the bundled file.
 
-3. **`src/data/experiences.ts`** and **`src/App.tsx`** — add the experience entry and the `/route` if the game also has a standalone page.
+### Architecture
+
+| Layer | What |
+|---|---|
+| `FileSystemStore` | Singleton. Flat `Map<string, FSNode>`. Persists to localStorage via `StorageAdapter`. |
+| `StorageAdapter` | Interface: `getItem/setItem/removeItem`. `LocalStorageAdapter` is current impl. Swap for IndexedDB by changing the constructor arg — never bypass it with direct `localStorage` calls. |
+| `FSProvider` + `useFS()` | React context. `FSProvider` subscribes to `fsStore` and re-renders on any change. Use `useFS()` inside the NS Doors 97 component tree. |
+| Direct singleton access | Components outside `FSProvider` (standalone pages, game components) import `fsStore` directly and call it without reactivity. |
+| `seed.ts` | Creates the full C:\ tree on first load (batch call, ~1 save). |
+| `migrate()` | Runs after every load. Adds stable-ID nodes that may have been added after initial seeding. **When you add a new stable-ID node, add it to both `seed.ts` AND `migrate()`.** |
+
+### The mandatory rule
+
+**Every new app or experience that saves any data MUST use `fsStore`. No direct `localStorage` calls, no custom IndexedDB stores, no other mechanism.** If audio data is too large for the FS (Sound Recorder), store it in IDB but register a metadata FSFile in the FS so it appears in the file browser.
+
+### Well-known folder IDs (from `filesystem/types.ts`)
+
+```
+ROOT_ID      = "fs:root"         C:\
+DESKTOP_ID   = "fs:desktop"      drives desktop icon rendering
+DUMPSTER_ID  = "fs:dumpster"     Recycle Bin
+DOCUMENTS_ID = "fs:documents"
+PROGRAMS_ID  = "fs:programs"
+GAMES_ID     = "fs:games"
+ACC_ID       = "fs:accessories"
+SYSTEM_ID    = "fs:system"
+DOWNLOADS_ID = "fs:downloads"
+EGO_ID       = "fs:ego"          HELL game folder
+```
+
+### Stable file IDs (app-owned files that need direct access)
+
+```
+NS_ART_BACKUP_ID = "fs:nsart-backup"   NS Art auto-save
+DH_SCORES_ID     = "fs:scores-dh"      Duck & Learn SCORES.DAT
+TR_SCORES_ID     = "fs:scores-tr"      Typing Racer SCORES.DAT
+```
+
+Add new stable IDs here when an app needs to find a specific file without traversing the tree.
+
+### How to integrate a new app
+
+1. Decide what the FS node(s) look like: which folder they live in, what `fileType` they use, whether they need a stable ID.
+2. Add any stable IDs to `types.ts` and create the file in both `seed.ts` (for new installs) and `migrate()` (for existing sessions).
+3. In the component: use `fsStore.writeFile(id, content)` to save, `fsStore.getFile(id)?.content` to load. Check FS first, then any legacy storage key, then delete the legacy key (one-time migration).
+4. If the file needs to open with a specific app when double-clicked from FilesApp, set `appId` on the FSFile.
+
+### Mandatory: in-progress game state must survive reload/rotation
+
+**The web is brittle.** Mobile browsers reload pages on screen rotation, tab
+suspension reclaims memory, and users refresh by habit. Any game with an
+in-progress session (a board, a score, a timer) MUST persist that session to
+`fsStore` so it survives a reload — not just final high scores. Losing a
+half-finished game is a bad user experience and is treated as a bug.
+
+Pattern (see `MahjongSolitaire.tsx` for a full example using `MJ_STATE_ID` /
+`SAVE.DAT`):
+
+1. Add a stable `*_STATE_ID` constant (e.g. `MJ_STATE_ID = "fs:mj-state"`) and
+   create a `SAVE.DAT` file for it in both `seed.ts` and `migrate()`, alongside
+   any `SCORES.DAT`.
+2. On mount, lazily read and `JSON.parse` the save file. Validate its shape
+   (version number, expected slot/cell IDs) before trusting it — fall back to
+   a fresh game if it doesn't match. Use the parsed result to lazily initialize
+   `useState` for board/score/etc.
+3. For elapsed time, store `elapsedSec` *and* a `savedAt` timestamp; on reload,
+   add `(Date.now() - savedAt) / 1000` to the saved `elapsedSec` rather than
+   running a continuous interval-driven write.
+4. Write the save file (`fsStore.writeFile`) after each meaningful state
+   change (a move, a match, a shuffle, a new game) and once on mount so a
+   rotation immediately after opening the game doesn't lose the initial state.
+   Avoid writing on every timer tick — `fsStore.save()` serializes the entire
+   filesystem on every write, so per-second writes are wasteful.
+5. On a win/game-over, clear the save (`fsStore.writeFile(id, "")`) — a
+   finished game has nothing to resume.
+
+This applies to all new games and toys with session state, not just Mahjong.
+
+### Key API
+
+```typescript
+// Queries
+fsStore.getNode(id)          // FSNode | undefined
+fsStore.getFile(id)          // FSFile | undefined
+fsStore.getChildren(folderId)  // sorted: folders first, then alpha
+fsStore.getPath(id)          // "C:\\Documents\\todo.txt"
+fsStore.getNodeByPath(path)  // resolves "C:\\..." path string to a node
+fsStore.findChild(folderId, name)  // case-insensitive name lookup
+
+// Mutations
+fsStore.createFile(parentId, name, options?)   // options: fileType, appId, content, readonly, system, id
+fsStore.createFolder(parentId, name, options?) // options: system, id
+fsStore.createShortcut(parentId, name, options?) // options: targetAppId, targetFilePath, system, id
+fsStore.ensureFile(parentId, name, options?)   // find-or-create
+fsStore.writeFile(id, content)  // update content, triggers re-render
+fsStore.deleteNode(id)          // moves to Dumpster (unless already there → permanentDelete)
+fsStore.emptyDumpster()
+fsStore.batch(fn)               // defer save/emit until after fn
+```
+
+### FSNode types
+
+```typescript
+type FSFileType = "text"|"exe"|"bat"|"sys"|"scr"|"drv"|"tmp"|"zip"|"bmp"|"png"|"ini"|"wav"|"dat"|"lnk"
+
+interface FSFile     { kind:"file",     ..., fileType, content:string, readonly, appId? }
+interface FSFolder   { kind:"folder",   ..., parentId: string|null, system }
+interface FSShortcut { kind:"shortcut", ..., targetAppId?, targetFilePath?, system }
+```
+
+- Shortcuts with `system: true` cannot be deleted by users.
+- `appId` on a file determines which app opens it when double-clicked in the file browser.
+- A `.wav` file with `appId: "sound-recorder"` opens Sound Recorder pre-loaded with that recording.
+
+### Current integrations at a glance
+
+| App | FS path | Stable ID | Notes |
+|---|---|---|---|
+| NS Art backup | `C:\Programs\Accessories\NS Art\Untitled.nsart` | `NS_ART_BACKUP_ID` | Full JSON backup content stored in FS |
+| Sound recordings | `C:\Programs\Accessories\Sound Recorder\*.wav` | — | Metadata node only; audio stays in IDB |
+| Duck & Learn scores | `C:\Programs\Games\Duck & Learn\SCORES.DAT` | `DH_SCORES_ID` | JSON array, hackable in Notebook |
+| Typing Racer score | `C:\Programs\Games\Typing Racer\SCORES.DAT` | `TR_SCORES_ID` | Single integer string |
+| Notebook files | anywhere in `C:\` | — | Full text content in FS |
+| Desktop shortcuts | `C:\Desktop\` | — | Created when Notebook/SoundRecorder saves |
+
+### Future vision (preserve these for future agents)
+
+1. **StorageAdapter swap** — Swap `LocalStorageAdapter` for an IndexedDB adapter when storage needs grow. Change the constructor; all app code stays the same.
+2. **Asset override system** — Bundled repo files (sprites in `/public/`, wallpapers) have FS counterparts seeded as stubs. When the FS file has non-empty content, the game/app uses it instead of the bundled file. Path-based detection.
+3. **Config file wiring** — `win.ini`/`system.ini` entries should progressively affect real OS behavior. Wire them up; don't leave them decorative.
+4. **NS-TOS as a real shell** — Expand terminal commands (COPY, MOVE, more piping) to operate on the real FS.
+5. **All new apps** — Any new app or feature that persists state must integrate with the FS. Do not add standalone localStorage keys.
 
 ## Before finishing any task
 
@@ -314,10 +445,20 @@ This reports:
 3. Verify every new `b` word either already exists as a hub OR you are also adding outgoing edges for it
 4. Run the TypeScript build check — `pairs.ts` is plain data but the build will catch syntax errors
 
+## Dependency policy — supply chain safety
+
+This project is intentionally minimal on npm dependencies to reduce supply-chain risk. Before adding any new package:
+
+1. **Prefer writing it ourselves** — if a feature can be implemented in a few hundred lines using only Web/Node built-ins, do that rather than pulling in a library. See `src/experiences/MidiEditor/sf2.ts` as an example: a full SF2 soundfont parser written in-house instead of using an npm library.
+2. **Vet every new package** — check weekly download counts (prefer 100 k+/week), number of contributors, transitive dependency count, last release date, and known CVEs before adding.
+3. **Pin to exact versions** — use `"1.2.3"` not `"^1.2.3"` or `"~1.2.3"` in `package.json` so the lockfile is the only source of truth and a future patch release cannot be weaponized.
+4. **Commit the lockfile** — `package-lock.json` must always be committed and up to date.
+5. **Binary assets (fonts, images, SF2 soundfont files) are not executable code** — they carry no supply-chain risk in the npm sense, but document the download source and SHA-256 in a comment or adjacent README when adding them.
+
 ## Known conventions
 
 - Commits reference the feature or PR (see git log for style)
 - "Press Start 2P" is already loaded globally via `index.html` — no additional import needed
-- `@noahwright/design` is a private npm package owned by Noah; don't re-implement its components
+- **Use design tokens, not hardcoded hex.** New/refactored CSS should reference `var(--orange-primary)`, `var(--win95-gray)`, etc. from `src/theme.css` and the `.bevel-*` utility classes — never copy raw hex literals. The eight palette colors are user-themeable; hardcoding them breaks live re-skinning. See `specs/design-system.md`.
 - Category values in `experiences.ts`: `"game"`, `"screensaver"`, `"toy"`, `"educational"`
 - The `HelpOverlay` component renders a `?` button in the corner; pass `title` and children (a `<ul>` of tips)
