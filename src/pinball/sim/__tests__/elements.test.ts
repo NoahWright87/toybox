@@ -175,3 +175,37 @@ describe("kickback", () => {
     expect(ball.vel.y).toBeGreaterThan(0);
   });
 });
+
+describe("one-way gate made of many pieces", () => {
+  it("never lets a ball through the walls around it (a drawn gate is many short segments)", () => {
+    // A shooter-lane-like channel: walls at x=482 and x=520, a slanted gate across the top.
+    const lane = [capsule(vec(482, 380), vec(482, 900), 3), capsule(vec(520, 0), vec(520, 900), 3)];
+    const a = vec(482, 380);
+    const b = vec(520, 340);
+    const pieces = 8;
+    const up = (() => {
+      const d = { x: b.x - a.x, y: b.y - a.y };
+      const n = { x: d.y, y: -d.x };
+      const len = Math.hypot(n.x, n.y);
+      return vec(n.x / len, n.y / len);
+    })();
+    const gate = Array.from({ length: pieces }, (_, i) => ({
+      id: `gate:${i}`,
+      shape: capsule(
+        vec(a.x + ((b.x - a.x) * i) / pieces, a.y + ((b.y - a.y) * i) / pieces),
+        vec(a.x + ((b.x - a.x) * (i + 1)) / pieces, a.y + ((b.y - a.y) * (i + 1)) / pieces),
+        2,
+      ),
+      material: RUBBER,
+      oneWay: up,
+    }));
+    for (let i = 0; i < 40; i++) {
+      const sim = testSim(lane, { extras: { walls: gate } });
+      const ball = sim.addBall(vec(490 + (i % 20) * 1.1, 800), vec(0, -1500 - i * 60));
+      for (let t = 0; t < 180; t++) {
+        sim.step({ leftFlipper: false, rightFlipper: false, plungerPull: 0 });
+        expect(ball.pos.x, `launch ${i} escaped at tick ${t}`).toBeLessThan(520);
+      }
+    }
+  });
+});

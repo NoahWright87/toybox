@@ -17,16 +17,31 @@ export interface Contact {
 export function findContact(ball: Ball, collider: Collider): Contact | null {
   if (!collider.enabled || !onLayer(collider.layers, ball.layer)) return null;
   if (!aabbOverlap(circleBounds(ball.pos, ball.radius), collider.bounds)) return null;
+  if (collider.oneWay && !blockedByGate(ball, collider)) return null;
   const sample = distanceToShape(collider.shape, ball.pos);
   if (sample.distance >= ball.radius) return null;
-  // A one-way gate only blocks a ball on its exit side; from the entry side it passes.
-  if (collider.oneWay && dot(sample.normal, collider.oneWay) < 0) return null;
   return {
     collider,
     normal: sample.normal,
     depth: ball.radius - sample.distance,
     point: sub(ball.pos, scale(sample.normal, sample.distance)),
   };
+}
+
+/**
+ * A one-way gate blocks only a ball that is on its exit side and not moving out
+ * through it. A ball travelling the allowed way passes untouched, even while its
+ * centre is crossing the gate line; otherwise the gate would catch it mid-crossing,
+ * deep inside, and shove it a whole radius sideways (through a neighbouring wall).
+ * The side is judged from the gate's line, not the contact normal, which points
+ * sideways at the rounded end of a short gate piece.
+ */
+function blockedByGate(ball: Ball, collider: Collider): boolean {
+  const { shape, oneWay } = collider;
+  if (!oneWay) return true;
+  if (dot(ball.vel, oneWay) > 0) return false;
+  const ref = shape.kind === "capsule" ? shape.a : shape.center;
+  return dot(sub(ball.pos, ref), oneWay) >= 0;
 }
 
 /** Velocity of a collider's surface at `point`. */

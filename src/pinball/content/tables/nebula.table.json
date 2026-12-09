@@ -1,0 +1,720 @@
+{
+  "format": "toybox-pinball-table",
+  "version": 1,
+  "id": "nebula",
+  "name": "Nebula",
+  "width": 520,
+  "height": 1500,
+  "plunger": {
+    "x": 501,
+    "width": 30,
+    "ledgeY": 1430,
+    "travel": 50
+  },
+  "items": [
+    {
+      "kind": "arc",
+      "id": "top",
+      "cx": 260,
+      "cy": 260,
+      "r": 260,
+      "startDeg": -180,
+      "sweepDeg": 180,
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "left",
+      "points": [
+        {
+          "x": 0,
+          "y": 260,
+          "corner": true
+        },
+        {
+          "x": 0,
+          "y": 1560,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "right",
+      "points": [
+        {
+          "x": 520,
+          "y": 260,
+          "corner": true
+        },
+        {
+          "x": 520,
+          "y": 1500,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "laneDivider",
+      "points": [
+        {
+          "x": 482,
+          "y": 380,
+          "corner": true
+        },
+        {
+          "x": 482,
+          "y": 1500,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "laneBottom",
+      "points": [
+        {
+          "x": 482,
+          "y": 1500,
+          "corner": true
+        },
+        {
+          "x": 520,
+          "y": 1500,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "gate:shooter",
+      "points": [
+        {
+          "x": 482,
+          "y": 380,
+          "corner": true
+        },
+        {
+          "x": 520,
+          "y": 340,
+          "corner": true
+        }
+      ],
+      "radius": 2,
+      "material": "wall",
+      "oneWay": "left"
+    },
+    {
+      "kind": "wall",
+      "id": "orbitWall",
+      "points": [
+        {
+          "x": 58,
+          "y": 290,
+          "corner": true
+        },
+        {
+          "x": 58,
+          "y": 740,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "gate:orbit",
+      "points": [
+        {
+          "x": 0,
+          "y": 262,
+          "corner": true
+        },
+        {
+          "x": 58,
+          "y": 292,
+          "corner": true
+        }
+      ],
+      "radius": 2,
+      "material": "wall",
+      "oneWay": "left"
+    },
+    {
+      "kind": "wall",
+      "id": "gate:orbitExit",
+      "points": [
+        {
+          "x": 0,
+          "y": 760,
+          "corner": true
+        },
+        {
+          "x": 75,
+          "y": 805,
+          "corner": true
+        }
+      ],
+      "radius": 2,
+      "material": "wall",
+      "oneWay": "left"
+    },
+    {
+      "kind": "wall",
+      "id": "topGuide:0",
+      "points": [
+        {
+          "x": 150,
+          "y": 105,
+          "corner": true
+        },
+        {
+          "x": 150,
+          "y": 165,
+          "corner": true
+        }
+      ],
+      "radius": 4,
+      "material": "rubber"
+    },
+    {
+      "kind": "wall",
+      "id": "topGuide:1",
+      "points": [
+        {
+          "x": 205,
+          "y": 105,
+          "corner": true
+        },
+        {
+          "x": 205,
+          "y": 165,
+          "corner": true
+        }
+      ],
+      "radius": 4,
+      "material": "rubber"
+    },
+    {
+      "kind": "wall",
+      "id": "topGuide:2",
+      "points": [
+        {
+          "x": 260,
+          "y": 105,
+          "corner": true
+        },
+        {
+          "x": 260,
+          "y": 165,
+          "corner": true
+        }
+      ],
+      "radius": 4,
+      "material": "rubber"
+    },
+    {
+      "kind": "wall",
+      "id": "topGuide:3",
+      "points": [
+        {
+          "x": 315,
+          "y": 105,
+          "corner": true
+        },
+        {
+          "x": 315,
+          "y": 165,
+          "corner": true
+        }
+      ],
+      "radius": 4,
+      "material": "rubber"
+    },
+    {
+      "kind": "wall",
+      "id": "topGuide:4",
+      "points": [
+        {
+          "x": 370,
+          "y": 105,
+          "corner": true
+        },
+        {
+          "x": 370,
+          "y": 165,
+          "corner": true
+        }
+      ],
+      "radius": 4,
+      "material": "rubber"
+    },
+    {
+      "kind": "wall",
+      "id": "dropBackstop",
+      "points": [
+        {
+          "x": 380.2,
+          "y": 462.2,
+          "corner": true
+        },
+        {
+          "x": 397.2,
+          "y": 445.3,
+          "corner": true
+        },
+        {
+          "x": 455.2,
+          "y": 503.2,
+          "corner": true
+        },
+        {
+          "x": 438.2,
+          "y": 520.2,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "dropRoof",
+      "points": [
+        {
+          "x": 397.2,
+          "y": 445.3,
+          "corner": true
+        },
+        {
+          "x": 482,
+          "y": 425.3,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "dropSkirt",
+      "points": [
+        {
+          "x": 438.2,
+          "y": 520.2,
+          "corner": true
+        },
+        {
+          "x": 482,
+          "y": 545.2,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "upperGuide",
+      "points": [
+        {
+          "x": 482,
+          "y": 715,
+          "corner": true
+        },
+        {
+          "x": 400,
+          "y": 755,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "inlaneLeft",
+      "points": [
+        {
+          "x": 40,
+          "y": 1180,
+          "corner": true
+        },
+        {
+          "x": 40,
+          "y": 1310,
+          "corner": true
+        },
+        {
+          "x": 156,
+          "y": 1377,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "wall",
+      "id": "inlaneRight",
+      "points": [
+        {
+          "x": 442,
+          "y": 1180,
+          "corner": true
+        },
+        {
+          "x": 442,
+          "y": 1310,
+          "corner": true
+        },
+        {
+          "x": 326,
+          "y": 1377,
+          "corner": true
+        }
+      ],
+      "radius": 3,
+      "material": "wall"
+    },
+    {
+      "kind": "post",
+      "id": "post:0",
+      "x": 160,
+      "y": 690,
+      "r": 9
+    },
+    {
+      "kind": "post",
+      "id": "post:1",
+      "x": 290,
+      "y": 640,
+      "r": 9
+    },
+    {
+      "kind": "bumper",
+      "id": "bumper:0",
+      "x": 210,
+      "y": 255,
+      "r": 26
+    },
+    {
+      "kind": "bumper",
+      "id": "bumper:1",
+      "x": 310,
+      "y": 255,
+      "r": 26
+    },
+    {
+      "kind": "bumper",
+      "id": "bumper:2",
+      "x": 260,
+      "y": 340,
+      "r": 26
+    },
+    {
+      "kind": "slingshot",
+      "id": "sling:left",
+      "a": {
+        "x": 80,
+        "y": 1190,
+        "corner": true
+      },
+      "b": {
+        "x": 140,
+        "y": 1318,
+        "corner": true
+      },
+      "c": {
+        "x": 80,
+        "y": 1285,
+        "corner": true
+      }
+    },
+    {
+      "kind": "slingshot",
+      "id": "sling:right",
+      "a": {
+        "x": 402,
+        "y": 1190,
+        "corner": true
+      },
+      "b": {
+        "x": 342,
+        "y": 1318,
+        "corner": true
+      },
+      "c": {
+        "x": 402,
+        "y": 1285,
+        "corner": true
+      }
+    },
+    {
+      "kind": "standup",
+      "id": "standup:0",
+      "a": {
+        "x": 68,
+        "y": 470,
+        "corner": true
+      },
+      "b": {
+        "x": 68,
+        "y": 500,
+        "corner": true
+      }
+    },
+    {
+      "kind": "standup",
+      "id": "standup:1",
+      "a": {
+        "x": 68,
+        "y": 525,
+        "corner": true
+      },
+      "b": {
+        "x": 68,
+        "y": 555,
+        "corner": true
+      }
+    },
+    {
+      "kind": "dropBank",
+      "id": "drop",
+      "a": {
+        "x": 377.4,
+        "y": 459.4,
+        "corner": true
+      },
+      "b": {
+        "x": 441,
+        "y": 523,
+        "corner": true
+      },
+      "count": 3
+    },
+    {
+      "kind": "rollover",
+      "id": "top:0",
+      "x": 177.5,
+      "y": 135,
+      "length": 30,
+      "angleDeg": 90,
+      "label": "S",
+      "group": "top"
+    },
+    {
+      "kind": "rollover",
+      "id": "top:1",
+      "x": 232.5,
+      "y": 135,
+      "length": 30,
+      "angleDeg": 90,
+      "label": "T",
+      "group": "top"
+    },
+    {
+      "kind": "rollover",
+      "id": "top:2",
+      "x": 287.5,
+      "y": 135,
+      "length": 30,
+      "angleDeg": 90,
+      "label": "A",
+      "group": "top"
+    },
+    {
+      "kind": "rollover",
+      "id": "top:3",
+      "x": 342.5,
+      "y": 135,
+      "length": 30,
+      "angleDeg": 90,
+      "label": "R",
+      "group": "top"
+    },
+    {
+      "kind": "rollover",
+      "id": "lower:outL",
+      "x": 20,
+      "y": 1240,
+      "length": 30,
+      "angleDeg": 90,
+      "group": "lower"
+    },
+    {
+      "kind": "rollover",
+      "id": "lower:inL",
+      "x": 60,
+      "y": 1240,
+      "length": 30,
+      "angleDeg": 90,
+      "group": "lower"
+    },
+    {
+      "kind": "rollover",
+      "id": "lower:inR",
+      "x": 422,
+      "y": 1240,
+      "length": 30,
+      "angleDeg": 90,
+      "group": "lower"
+    },
+    {
+      "kind": "rollover",
+      "id": "lower:outR",
+      "x": 462,
+      "y": 1240,
+      "length": 30,
+      "angleDeg": 90,
+      "group": "lower"
+    },
+    {
+      "kind": "rollover",
+      "id": "shooterExit",
+      "x": 501,
+      "y": 400,
+      "length": 30,
+      "angleDeg": 0
+    },
+    {
+      "kind": "spinner",
+      "id": "spinner:orbit",
+      "a": {
+        "x": 4,
+        "y": 620,
+        "corner": true
+      },
+      "b": {
+        "x": 55,
+        "y": 620,
+        "corner": true
+      }
+    },
+    {
+      "kind": "ramp",
+      "id": "ramp",
+      "points": [
+        {
+          "x": 238,
+          "y": 905
+        },
+        {
+          "x": 230,
+          "y": 760
+        },
+        {
+          "x": 195,
+          "y": 600
+        },
+        {
+          "x": 200,
+          "y": 470
+        },
+        {
+          "x": 260,
+          "y": 400
+        },
+        {
+          "x": 350,
+          "y": 400
+        },
+        {
+          "x": 420,
+          "y": 450
+        },
+        {
+          "x": 450,
+          "y": 540
+        },
+        {
+          "x": 445,
+          "y": 640
+        }
+      ],
+      "width": 48,
+      "steepness": 1.4
+    },
+    {
+      "kind": "kickback",
+      "id": "kickback:left",
+      "x": 20,
+      "y": 1330,
+      "width": 28,
+      "launchSpeed": 2600,
+      "armedAtStart": true
+    },
+    {
+      "kind": "flipper",
+      "id": "flipper:left",
+      "side": "left",
+      "x": 156,
+      "y": 1385,
+      "length": 72,
+      "baseRadius": 12,
+      "tipRadius": 6,
+      "restDeg": 30,
+      "upDeg": -28
+    },
+    {
+      "kind": "flipper",
+      "id": "flipper:right",
+      "side": "right",
+      "x": 326,
+      "y": 1385,
+      "length": 72,
+      "baseRadius": 12,
+      "tipRadius": 6,
+      "restDeg": 150,
+      "upDeg": 208
+    },
+    {
+      "kind": "flipper",
+      "id": "flipper:upper",
+      "side": "right",
+      "x": 400,
+      "y": 760,
+      "length": 55,
+      "baseRadius": 9,
+      "tipRadius": 5,
+      "restDeg": 150,
+      "upDeg": 210
+    }
+  ],
+  "rules": {
+    "groups": [
+      {
+        "id": "top",
+        "laneChange": true
+      },
+      {
+        "id": "lower",
+        "laneChange": true
+      }
+    ],
+    "skillShotGroup": "top",
+    "shooterExit": "shooterExit",
+    "kickbackArmedBy": [
+      {
+        "bankId": "drop",
+        "kickbackId": "kickback:left"
+      }
+    ],
+    "multiball": {
+      "rampId": "ramp",
+      "rampsToStart": 3,
+      "extraBalls": 2
+    }
+  }
+}

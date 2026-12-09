@@ -45,4 +45,8 @@ describe("module purity", () => {
   it("content/ is pure", () => {
     expect(violations("content")).toEqual([]);
   });
+
+  it("table/ (document format and compiler) is pure and independent of content/", () => {
+    expect(violations("table", [{ pattern: /from\s+["'][./]*content\//, why: "imports content/" }])).toEqual([]);
+  });
 });
