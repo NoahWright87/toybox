@@ -11,6 +11,7 @@ This file tracks changes to this repository by version.
 - Add Typing Racer experience (`/typing-racer`) — phrase typing game with live WPM and accuracy
 - Add Number Muncher experience (`/number-muncher`) — grid math game, arrow keys + eat matching numbers
 - Add category filter bar to homepage — toggle buttons filter card grid by experience category
+- Upgrade `react-router-dom` to v7 and update other packages in range to clear security advisories
 
 ## v0.2.0
 
